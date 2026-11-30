@@ -74,7 +74,15 @@ public class Pathing : MonoBehaviour
                 moving = false;
         }
 
-        Destroy(gameObject);
+        EnemyModifiers stats = GetComponent<EnemyModifiers>();
+        if (stats != null && (stats.enemyHealth <= 0 || stats.IsDefeated))
+            stats.Defeat();
+        else
+        {
+            LevelPlay level = FindFirstObjectByType<LevelPlay>();
+            if (level != null) level.LoseLives(stats != null ? Mathf.Max(0f, stats.enemyHealth) : 1f);
+            Destroy(gameObject);
+        }
         yield return null;
     }
 

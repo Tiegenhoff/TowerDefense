@@ -25,6 +25,7 @@ public partial class LevelPlay : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        InitializeLevelResources();
         // load the save data first
         LevelData save = Load(LevelDirectory.fileName);
 

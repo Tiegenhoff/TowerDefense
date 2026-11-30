@@ -14,11 +14,6 @@ public class PulseTurret : MonoBehaviour
 
     private void OnEnable()
     {
-        if (towerRadiusPrefab != null)
-        {
-            radiusVisual = Instantiate(towerRadiusPrefab, transform.position, Quaternion.identity, transform);
-            radiusVisual.transform.localScale = new Vector3(turretRadius * 2, turretRadius * 2, 1);
-        }
         StartCoroutine(PulseRoutine());
     }
 
@@ -42,9 +37,14 @@ public class PulseTurret : MonoBehaviour
             }
             foreach (Pathing enemy in enemies)
             {
-                EnemyMaterialDrop drop = enemy.GetComponentInParent<EnemyMaterialDrop>();
-                if (drop != null) drop.DropMaterial();
-                Destroy(enemy.gameObject);
+                EnemyModifiers stats = enemy.GetComponent<EnemyModifiers>();
+                if (stats != null) stats.Defeat();
+                else
+                {
+                    EnemyMaterialDrop drop = enemy.GetComponent<EnemyMaterialDrop>();
+                    if (drop != null) drop.DropMaterial();
+                    Destroy(enemy.gameObject);
+                }
             }
         }
     }

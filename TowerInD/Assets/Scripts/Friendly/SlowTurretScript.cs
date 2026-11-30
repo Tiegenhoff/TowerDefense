@@ -25,17 +25,11 @@ public class SlowTurretScript : MonoBehaviour
 
     public void startBulletRoutine()
     {
-        GameObject towerRadiusVisual = Instantiate(towerRadiusPrefab, transform.position, Quaternion.identity);
-        towerRadiusVisual.transform.localScale = new Vector3(turretRadius, turretRadius, 1);
-
         StartCoroutine(BulletRoutine());
     }
 
     IEnumerator BulletRoutine()
     {
-        // Creates a png transparent circle around towers to show their attack range
-        GameObject towerRadiusVisual = Instantiate(towerRadiusPrefab, transform.position, Quaternion.identity);
-        towerRadiusVisual.transform.localScale = new Vector3(turretRadius * 2, turretRadius * 2, 1);
         
         yield return new WaitForSeconds(0f);
     }

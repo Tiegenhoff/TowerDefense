@@ -4,6 +4,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public partial class LevelPlay : MonoBehaviour
 {
@@ -13,44 +15,59 @@ public partial class LevelPlay : MonoBehaviour
 
     private Vector3 turretSpawnPos;
     private bool placingTurrets = false;
+    private GameObject activeTurretPrefab;
+    private Button placementButton;
+    private Outline placementOutline;
+    private Coroutine placementRoutine;
+
+    private void SetPlacementHighlight(Button button)
+    {
+        if (placementOutline != null) Destroy(placementOutline);
+        placementOutline = null;
+        placementButton = button;
+        if (button == null || button.targetGraphic == null) return;
+        placementOutline = button.targetGraphic.gameObject.AddComponent<Outline>();
+        placementOutline.effectColor = new Color(1f, 0.85f, 0.05f, 1f);
+        placementOutline.effectDistance = new Vector2(4f, -4f);
+    }
+
+    private void StopUnitPlacement()
+    {
+        placingTurrets = false;
+        activeTurretPrefab = null;
+        if (placementRoutine != null) StopCoroutine(placementRoutine);
+        placementRoutine = null;
+        SetPlacementHighlight(null);
+    }
 
     // for checking if a turret is already there
     private bool[,] unitPlacement;
 
     public void StartPlaceTurrets(GameObject turretPrefab)
     {
-        // check for fist time setup
+        if (groundMap == null || turretPrefab == null) return;
+        Button clicked = EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null
+            ? EventSystem.current.currentSelectedGameObject.GetComponentInParent<Button>() : null;
+        bool cancel = placingTurrets && activeTurretPrefab == turretPrefab && (clicked == null || clicked == placementButton);
+        StopUnitPlacement();
+        if (cancel) return;
         if (unitPlacement == null)
-        {
             unitPlacement = new bool[groundMap.GetLength(0), groundMap.GetLength(1)];
-        }
-
-        // would probably check for necessary materials beforehand.
-
-        if (placingTurrets)
-        {
-            // allow the user to cancel placement
-            placingTurrets = false;
-            Debug.Log($"Stop Placement");
-            return;
-        }
-        else if (!placingTurrets)
-        {
-            placingTurrets = true;
-            Debug.Log($"Starting PlaceTurrets");
-            StartCoroutine(PlaceTurrets(turretPrefab));
-        }
-        
+        placingTurrets = true;
+        activeTurretPrefab = turretPrefab;
+        SetPlacementHighlight(clicked);
+        placementRoutine = StartCoroutine(PlaceTurrets(turretPrefab));
     }
 
     private IEnumerator PlaceTurrets(GameObject turretPrefab)
     {
+        yield return null; // Ignore the click that chose the button.
         while (placingTurrets)
         {
-            if (Mouse.current.leftButton.wasPressedThisFrame)
+            Vector2 mousePos;
+            if (TryPlacementPress(out mousePos))
             {
                 Debug.Log($"Click");
-                Vector2 mousePos = Mouse.current.position.ReadValue();
                 Vector3 mousePosWorld = mainCamera.ScreenToWorldPoint(new Vector3(mousePos.x, mousePos.y, 0));
 
                 mousePosWorld.z = -1;
@@ -84,17 +101,45 @@ public partial class LevelPlay : MonoBehaviour
 
                 // If mouse position is legal, place turret on mouse pos
                 turretSpawnPos = worldPos;
-                Instantiate(turretPrefab, turretSpawnPos, Quaternion.identity);
+                GameObject placed = Instantiate(turretPrefab, turretSpawnPos, Quaternion.identity);
+                RegisterPlacedUnit(placed, gridPosition);
                 //numberTurrets--;
                 Debug.Log($"Turret placed");
 
                 // endplacement
                 startedPlacement = true; // calls to start the waves
                 placingTurrets = false;
+                activeTurretPrefab = null;
+                placementRoutine = null;
+                SetPlacementHighlight(null);
             }
 
             yield return null;
         }
+    }
+
+    private bool TryPlacementPress(out Vector2 position)
+    {
+        position = Vector2.zero;
+        bool pressed = false;
+        if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+        {
+            position = Touchscreen.current.primaryTouch.position.ReadValue();
+            pressed = true;
+        }
+        else if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            position = Mouse.current.position.ReadValue();
+            pressed = true;
+        }
+        if (!pressed) return false;
+        if (EventSystem.current == null) return true;
+        PointerEventData data = new PointerEventData(EventSystem.current) { position = position };
+        List<RaycastResult> hits = new List<RaycastResult>();
+        EventSystem.current.RaycastAll(data, hits);
+        foreach (RaycastResult hit in hits)
+            if (hit.module is GraphicRaycaster) return false;
+        return true;
     }
 
 

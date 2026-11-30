@@ -7,10 +7,11 @@ public class EnemyMaterialDrop : MonoBehaviour
     public Color spriteColor = Color.white;
     public Vector3 spriteScale = Vector3.one;
     public float materialZ = -0.9f;
-    [Tooltip("Movement speed in screen heights per second.")]
     public float flySpeed = 0.8f;
-    [Tooltip("The material is drawn behind this enemy's sprite.")]
     public SpriteRenderer enemySprite;
+    [Tooltip("Optional stable material ID. Leave empty to use the sprite name.")]
+    public string materialId;
+    [Min(1)] public int materialAmount = 1;
     private bool dropped;
 
     // Called when an enemy is defeated, before it is destroyed.
@@ -23,6 +24,12 @@ public class EnemyMaterialDrop : MonoBehaviour
             Debug.LogWarning("Assign a material sprite to " + name + ".", this);
             return;
         }
+        LevelPlay level = FindFirstObjectByType<LevelPlay>();
+        if (level != null)
+            level.AddMaterial(string.IsNullOrWhiteSpace(materialId) ? materialSprite.name : materialId, materialAmount);
+        else
+            Debug.LogWarning("No LevelPlay found to track the dropped material.", this);
+
         Camera camera = Camera.main;
         if (camera == null)
         {
@@ -32,7 +39,6 @@ public class EnemyMaterialDrop : MonoBehaviour
 
         GameObject material = new GameObject("Flying Material");
         material.transform.position = new Vector3(transform.position.x, transform.position.y, materialZ);
-        material.transform.localScale = spriteScale;
         SpriteRenderer sprite = material.AddComponent<SpriteRenderer>();
         sprite.sprite = materialSprite;
         sprite.color = spriteColor;
@@ -40,7 +46,19 @@ public class EnemyMaterialDrop : MonoBehaviour
         if (reference != null)
         {
             sprite.sortingLayerID = reference.sortingLayerID;
-            sprite.sortingOrder = reference.sortingOrder - 1;
+            // Draw above the enemy's sorting order so tiles cannot obscure the drop.
+            sprite.sortingOrder = reference.sortingOrder + 1;
+            Vector3 enemySize = reference.bounds.size;
+            Vector3 iconSize = materialSprite.bounds.size;
+            float enemyMax = Mathf.Max(enemySize.x, enemySize.y);
+            float iconMax = Mathf.Max(iconSize.x, iconSize.y);
+            float scale = iconMax > 0f ? enemyMax * 0.5f / iconMax : 0.5f;
+            material.transform.localScale = new Vector3(scale * spriteScale.x, scale * spriteScale.y, spriteScale.z);
+        }
+        else
+        {
+            sprite.sortingOrder = 1;
+            material.transform.localScale = spriteScale * 0.5f;
         }
         FlyingMaterial flying = material.AddComponent<FlyingMaterial>();
         flying.Setup(camera, flySpeed, materialZ);

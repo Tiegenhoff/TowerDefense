@@ -46,6 +46,7 @@ public partial class LevelC : MonoBehaviour
             return;
         }
         nodeSelection = true;
+        RefreshToolHighlights();
         tileSelection = (int)TileType.PATH;
         nodePaths.NormalizeNodes();
         DrawNodePaths(nodePaths);
@@ -68,6 +69,7 @@ public partial class LevelC : MonoBehaviour
             return;
         }
         nodeSelection = true;
+        RefreshToolHighlights();
         tileSelection = (int)TileType.PATH;
         DrawNodePaths(nodePaths);
         SetPathMessage("Delete mode: tap a node or path to delete it. Tap Delete again to exit.");

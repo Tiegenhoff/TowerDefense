@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 4920886434553847075}
   - component: {fileID: 274710405801411276}
   - component: {fileID: 8535580722373502982}
+  - component: {fileID: 777100000000000001}
   m_Layer: 0
   m_Name: StrongEnemy
   m_TagString: Enemy
@@ -169,4 +170,26 @@ MonoBehaviour:
   enemyType: 
   enemyWeaknesses: []
   enemyStrengths: []
-  enemyHealth: 24
+  enemyHealth: 16
+  healthSprites: []
+  lowHealthColor: {r: 1, g: 0, b: 0, a: 1}
+--- !u!114 &777100000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3901886975225173863}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5f53b4f643492647b36f65d1414ca38, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyMaterialDrop
+  materialSprite: {fileID: 49595124630298670, guid: 8b7f8d0df503a8645b4d4db214485950, type: 3}
+  spriteColor: {r: 1, g: 1, b: 1, a: 1}
+  spriteScale: {x: 1, y: 1, z: 1}
+  materialZ: -0.9
+  flySpeed: 0.8
+  enemySprite: {fileID: 3058653183439798491}
+  materialId: 
+  materialAmount: 1

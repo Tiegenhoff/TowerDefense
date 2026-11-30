@@ -6944,6 +6944,8 @@ MonoBehaviour:
   horizontalFirst: 1
   pathStatusText: {fileID: 0}
   pathMessage: 
+  pathToolButton: {fileID: 1158283266}
+  deleteToolButton: {fileID: 517937710}
   nodeMoveHoldSeconds: 0.45
   nodeDragThreshold: 15
   nodeLineMaterial: {fileID: 0}

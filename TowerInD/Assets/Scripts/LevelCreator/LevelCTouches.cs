@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public partial class LevelC : MonoBehaviour
 {
@@ -17,7 +18,30 @@ public partial class LevelC : MonoBehaviour
     public GameObject sideBar;
     public Camera mainCamera;
 
+    [Header("Tool Highlights")]
+    public Button pathToolButton;
+    public Button deleteToolButton;
+    private Outline pathToolOutline;
+    private Outline deleteToolOutline;
     private Coroutine runningClick;
+
+    private void RefreshToolHighlights()
+    {
+        SetToolOutline(pathToolButton, ref pathToolOutline, nodeSelection && !deleteNodeMode);
+        SetToolOutline(deleteToolButton, ref deleteToolOutline, nodeSelection && deleteNodeMode);
+    }
+
+    private void SetToolOutline(Button button, ref Outline outline, bool active)
+    {
+        if (button == null || button.targetGraphic == null) return;
+        if (outline == null)
+        {
+            outline = button.targetGraphic.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(1f, 0.85f, 0.05f, 1f);
+            outline.effectDistance = new Vector2(4f, -4f);
+        }
+        outline.enabled = active;
+    }
 
     // normal terrain painting still uses individual tiles
     public IEnumerator ClickTile()
@@ -77,6 +101,7 @@ public partial class LevelC : MonoBehaviour
         runningClick = null;
         CancelNodeDrag();
         HideNodePaths();
+        RefreshToolHighlights();
     }
 
     // Read a real touch on a phone and a mouse click in the editor.

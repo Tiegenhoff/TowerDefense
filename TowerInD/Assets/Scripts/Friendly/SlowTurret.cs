@@ -16,11 +16,6 @@ public class SlowTurret : MonoBehaviour
 
     private void OnEnable()
     {
-        if (towerRadiusPrefab != null)
-        {
-            radiusVisual = Instantiate(towerRadiusPrefab, transform.position, Quaternion.identity, transform);
-            radiusVisual.transform.localScale = new Vector3(turretRadius * 2, turretRadius * 2, 1);
-        }
         StartCoroutine(ScanEnemies());
     }
 
