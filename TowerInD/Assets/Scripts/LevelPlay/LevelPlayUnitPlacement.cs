@@ -53,6 +53,7 @@ public partial class LevelPlay : MonoBehaviour
         if (cancel) return;
         if (unitPlacement == null)
             unitPlacement = new bool[groundMap.GetLength(0), groundMap.GetLength(1)];
+        CloseUnitMenu();
         placingTurrets = true;
         activeTurretPrefab = turretPrefab;
         SetPlacementHighlight(clicked);
@@ -90,6 +91,15 @@ public partial class LevelPlay : MonoBehaviour
                     continue;
                 }
 
+                TurretUpgrade upgradePrefab = turretPrefab.GetComponent<TurretUpgrade>();
+                int placementCost = upgradePrefab != null ? upgradePrefab.placementWoodCost : 0;
+                if (!TrySpendMaterial("Wood", placementCost))
+                {
+                    Debug.Log("Not enough wood to place this turret.");
+                    yield return null;
+                    continue;
+                }
+
                 // set spot taken
                 unitPlacement[gridPosition.x, gridPosition.y] = true;
 
@@ -103,6 +113,8 @@ public partial class LevelPlay : MonoBehaviour
                 turretSpawnPos = worldPos;
                 GameObject placed = Instantiate(turretPrefab, turretSpawnPos, Quaternion.identity);
                 RegisterPlacedUnit(placed, gridPosition);
+                TurretUpgrade placedUpgrade = placed.GetComponent<TurretUpgrade>();
+                if (placedUpgrade != null) placedUpgrade.RecordPlacementCost(placementCost);
                 //numberTurrets--;
                 Debug.Log($"Turret placed");
 

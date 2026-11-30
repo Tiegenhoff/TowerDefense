@@ -82,29 +82,13 @@ public class CannonTrackingScript : MonoBehaviour
     {
         Collider2D[] targets = Physics2D.OverlapCircleAll(transform.position, explosionRadius);
 
+        System.Collections.Generic.HashSet<EnemyModifiers> damaged = new System.Collections.Generic.HashSet<EnemyModifiers>();
         foreach (var target in targets)
         {
             if (target.CompareTag("Enemy"))
             {
                 enemyStats = target.GetComponent<EnemyModifiers>();
-                // Set damage based on enemy and bullet's types
-                for (int i = 0; i < enemyStats.enemyWeaknesses.Length; i++)
-                {
-                    if (bulletType == enemyStats.enemyWeaknesses[i])
-                    {
-                        bulletDamage *= 1.25f;
-                        break;
-                    }
-                }
-                for (int i = 0; i < enemyStats.enemyStrengths.Length; i++)
-                {
-                    if (bulletType == enemyStats.enemyStrengths[i])
-                    {
-                        bulletDamage *= 0.75f;
-                        break;
-                    }
-                }
-                target.GetComponent<EnemyModifiers>().enemyHealth -= bulletDamage;
+                if (enemyStats != null && damaged.Add(enemyStats)) enemyStats.ApplyDamage(bulletDamage, DamageType.Explosive);
             }
         }
     }

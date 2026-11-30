@@ -167,7 +167,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 46d3a31ab7757ae418442483cf1ee010, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyModifiers
-  enemyType: 
+  enemyType: UltraStrongEnemy
+  materialType: 2
   enemyWeaknesses: []
   enemyStrengths: []
   enemyHealth: 32
@@ -186,10 +187,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyMaterialDrop
   materialSprite: {fileID: 4118002117299471190, guid: 3846da12339fc904fa4a39412b92d82f, type: 3}
-  spriteColor: {r: 1, g: 1, b: 1, a: 1}
+  spriteColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}
   spriteScale: {x: 1, y: 1, z: 1}
   materialZ: -0.9
   flySpeed: 0.8
   enemySprite: {fileID: 3058653183439798491}
-  materialId: 
+  materialId: Steel
   materialAmount: 1

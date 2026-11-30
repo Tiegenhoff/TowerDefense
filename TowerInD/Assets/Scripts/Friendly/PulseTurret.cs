@@ -2,11 +2,13 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Periodically destroys every enemy in range, using the existing one-hit enemy system.
+// Periodically damages every enemy in range.
 public class PulseTurret : MonoBehaviour
 {
     public float turretRadius = 2f;
     public float pulseDelay = 2f;
+    public float damage = 10f;
+    public DamageType damageType = DamageType.Basic;
     public LayerMask enemyLayers = ~0;
     public GameObject towerRadiusPrefab;
     public GameObject pulseEffectPrefab;
@@ -38,7 +40,7 @@ public class PulseTurret : MonoBehaviour
             foreach (Pathing enemy in enemies)
             {
                 EnemyModifiers stats = enemy.GetComponent<EnemyModifiers>();
-                if (stats != null) stats.Defeat();
+                if (stats != null) stats.ApplyDamage(damage, damageType);
                 else
                 {
                     EnemyMaterialDrop drop = enemy.GetComponent<EnemyMaterialDrop>();

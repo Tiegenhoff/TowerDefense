@@ -167,7 +167,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 46d3a31ab7757ae418442483cf1ee010, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyModifiers
-  enemyType: 
+  enemyType: BasicEnemy
+  materialType: 0
   enemyWeaknesses: []
   enemyStrengths: []
   enemyHealth: 6
@@ -191,5 +192,5 @@ MonoBehaviour:
   materialZ: -0.9
   flySpeed: 0.8
   enemySprite: {fileID: 3058653183439798491}
-  materialId: 
+  materialId: Wood
   materialAmount: 1

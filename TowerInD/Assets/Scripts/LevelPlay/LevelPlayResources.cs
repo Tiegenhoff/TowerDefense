@@ -27,6 +27,13 @@ public partial class LevelPlay : MonoBehaviour
     private bool shaking;
     private readonly Dictionary<Vector3Int, GameObject> placedUnits = new Dictionary<Vector3Int, GameObject>();
     private GameObject selectedRadius;
+    private GameObject selectedUnit;
+    [Header("Material Counters")]
+    public Sprite brickMaterialSprite;
+    public Sprite steelMaterialSprite;
+    private GameObject woodCounter, brickCounter, steelCounter;
+    private TMP_Text woodCountText, brickCountText, steelCountText;
+    private Image brickIcon, steelIcon;
     [Header("Enemy Health Display")]
     public bool showEnemyHealth;
     [SerializeField] private TMP_Text healthToggleLabel;
@@ -42,6 +49,8 @@ public partial class LevelPlay : MonoBehaviour
     {
         lives = Mathf.Max(0, startingLives);
         materials = new MaterialSave();
+        SetupMaterialCounters();
+        if (startingWood > 0) AddMaterial("Wood", startingWood);
         RefreshResourceUI();
         CreateLevelMenus();
         if (lives <= 0) ShowGameOver();
@@ -80,12 +89,50 @@ public partial class LevelPlay : MonoBehaviour
     private void RefreshResourceUI()
     {
         if (livesText != null) livesText.text = lives.ToString("0.##");
-        if (materialTotalText != null)
+        UpdateMaterialCounter(woodCounter, woodCountText, GetMaterialAmount("Wood"));
+        UpdateMaterialCounter(brickCounter, brickCountText, GetMaterialAmount("Brick"));
+        UpdateMaterialCounter(steelCounter, steelCountText, GetMaterialAmount("Steel"));
+    }
+
+    private void SetupMaterialCounters()
+    {
+        if (materialTotalText == null) return;
+        woodCounter = materialTotalText.transform.parent.gameObject;
+        woodCountText = materialTotalText;
+        Transform parent = woodCounter.transform.parent;
+        brickCounter = Instantiate(woodCounter, parent);
+        steelCounter = Instantiate(woodCounter, parent);
+        brickCounter.name = "Brick Counter";
+        steelCounter.name = "Steel Counter";
+        woodCounter.name = "Wood Counter";
+        brickCountText = brickCounter.GetComponentInChildren<TMP_Text>(true);
+        steelCountText = steelCounter.GetComponentInChildren<TMP_Text>(true);
+        Transform brickImage = brickCounter.transform.Find("MatImg");
+        Transform steelImage = steelCounter.transform.Find("MatImg");
+        if (brickImage != null) brickIcon = brickImage.GetComponent<Image>();
+        if (steelImage != null) steelIcon = steelImage.GetComponent<Image>();
+        if (brickIcon != null && brickMaterialSprite != null) brickIcon.sprite = brickMaterialSprite;
+        if (steelIcon != null)
         {
-            int total = 0;
-            foreach (MaterialEntry entry in materials.entries) total += entry.amount;
-            materialTotalText.text = total.ToString();
+            if (steelMaterialSprite != null) steelIcon.sprite = steelMaterialSprite;
+            else { steelIcon.sprite = brickMaterialSprite; steelIcon.color = Color.gray; }
         }
+    }
+
+    private void UpdateMaterialCounter(GameObject counter, TMP_Text label, int amount)
+    {
+        if (label != null) label.text = amount.ToString();
+        if (counter != null) counter.SetActive(amount > 0);
+    }
+
+    public bool TrySpendMaterial(string id, int amount)
+    {
+        if (amount <= 0) return true;
+        MaterialEntry entry = materials.entries.Find(item => item.id == id);
+        if (entry == null || entry.amount < amount) return false;
+        entry.amount -= amount;
+        RefreshResourceUI();
+        return true;
     }
 
     private IEnumerator ShakeHealth()
@@ -110,6 +157,7 @@ public partial class LevelPlay : MonoBehaviour
 
     private void Update()
     {
+        UpdateSelectedRadius();
         if (placingTurrets || mainCamera == null || groundTilemap == null) return;
         Vector2 position;
         int pointerId = -1;
@@ -127,23 +175,55 @@ public partial class LevelPlay : MonoBehaviour
         Vector3Int cell = groundTilemap.WorldToCell(world);
         cell.z = 0;
         if (selectedRadius != null) Destroy(selectedRadius);
+        selectedUnit = null;
         GameObject unit;
-        if (!placedUnits.TryGetValue(cell, out unit) || unit == null) return;
+        if (!placedUnits.TryGetValue(cell, out unit) || unit == null) { CloseUnitMenu(); return; }
+        selectedUnit = unit;
+        ShowUnitMenu(cell);
         GameObject prefab = null;
         float radius = 0f;
         BulletScript bullet = unit.GetComponent<BulletScript>();
         SlowTurret slow = unit.GetComponent<SlowTurret>();
         PulseTurret pulse = unit.GetComponent<PulseTurret>();
         SlowTurretScript legacy = unit.GetComponent<SlowTurretScript>();
+        AreaAttackTurret area = unit.GetComponent<AreaAttackTurret>();
+        LineAttackTurret line = unit.GetComponent<LineAttackTurret>();
         if (bullet != null) { prefab = bullet.towerRadiusPrefab; radius = bullet.turretRadius; }
         else if (slow != null) { prefab = slow.towerRadiusPrefab; radius = slow.turretRadius; }
         else if (pulse != null) { prefab = pulse.towerRadiusPrefab; radius = pulse.turretRadius; }
         else if (legacy != null) { prefab = legacy.towerRadiusPrefab; radius = legacy.turretRadius; }
+        else if (area != null) { prefab = area.towerRadiusPrefab; radius = area.turretRadius; }
+        else if (line != null) { prefab = line.towerRadiusPrefab; radius = line.turretRadius; }
         if (prefab != null)
         {
             selectedRadius = Instantiate(prefab, unit.transform.position, Quaternion.identity);
-            selectedRadius.transform.localScale = new Vector3(radius * 2, radius * 2, 1);
             selectedRadius.transform.SetParent(unit.transform, true);
+            UpdateSelectedRadius();
         }
     }
+    private void UpdateSelectedRadius()
+    {
+        if (selectedRadius == null || selectedUnit == null) return;
+        float range = 0f;
+        BulletScript bullet = selectedUnit.GetComponent<BulletScript>();
+        SlowTurret slow = selectedUnit.GetComponent<SlowTurret>();
+        PulseTurret pulse = selectedUnit.GetComponent<PulseTurret>();
+        SlowTurretScript legacy = selectedUnit.GetComponent<SlowTurretScript>();
+        AreaAttackTurret area = selectedUnit.GetComponent<AreaAttackTurret>();
+        LineAttackTurret line = selectedUnit.GetComponent<LineAttackTurret>();
+        if (bullet != null) range = bullet.turretRadius;
+        else if (slow != null) range = slow.turretRadius;
+        else if (pulse != null) range = pulse.turretRadius;
+        else if (legacy != null) range = legacy.turretRadius;
+        else if (area != null) range = area.turretRadius;
+        else if (line != null) range = line.turretRadius;
+        SpriteRenderer render = selectedRadius.GetComponentInChildren<SpriteRenderer>();
+        if (render == null || render.sprite == null) return;
+        Vector3 spriteSize = render.sprite.bounds.size;
+        Vector3 parentScale = selectedUnit.transform.lossyScale;
+        float sx = Mathf.Abs(parentScale.x) > 0.0001f ? Mathf.Abs(parentScale.x) : 1f;
+        float sy = Mathf.Abs(parentScale.y) > 0.0001f ? Mathf.Abs(parentScale.y) : 1f;
+        selectedRadius.transform.localScale = new Vector3(2f * range / Mathf.Max(.0001f, spriteSize.x) / sx, 2f * range / Mathf.Max(.0001f, spriteSize.y) / sy, 1f);
+    }
+
 }

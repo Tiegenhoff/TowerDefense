@@ -1,9 +1,41 @@
 using UnityEngine;
 using TMPro;
 
+public enum EnemyMaterialType { Wood, Brick, Steel }
+public enum DamageType { Basic, Fire, Steel, Explosive }
+
 public class EnemyModifiers : MonoBehaviour
 {
     public string enemyType;
+    public EnemyMaterialType materialType;
+    private bool fireWeakened;
+
+    public void ApplyDamage(float amount, DamageType type, float trueDamage = 0f)
+    {
+        if (defeated || amount < 0f) return;
+        float multiplier = 1f;
+        switch (materialType)
+        {
+            case EnemyMaterialType.Wood:
+                if (type == DamageType.Fire || type == DamageType.Steel) multiplier = 2f;
+                else if (type == DamageType.Explosive) multiplier = 3f;
+                break;
+            case EnemyMaterialType.Brick:
+                if (type == DamageType.Fire) multiplier = .25f;
+                else if (type == DamageType.Explosive) multiplier = 2f;
+                else if (type == DamageType.Basic) multiplier = .3f;
+                break;
+            case EnemyMaterialType.Steel:
+                if (type == DamageType.Fire) multiplier = .75f;
+                else if (type == DamageType.Steel) multiplier = .4f;
+                else if (type == DamageType.Basic) multiplier = .15f;
+                if (fireWeakened && type != DamageType.Fire) multiplier *= 1.5f;
+                if (type == DamageType.Fire && amount > 0f) fireWeakened = true;
+                break;
+        }
+        enemyHealth -= amount * multiplier + Mathf.Max(0f, trueDamage);
+        if (enemyHealth <= 0f) Defeat();
+    }
     public string[] enemyWeaknesses;
     public string[] enemyStrengths;
     public float enemyHealth;

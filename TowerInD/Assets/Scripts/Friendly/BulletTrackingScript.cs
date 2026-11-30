@@ -32,23 +32,13 @@ public class BulletTrackingScript : MonoBehaviour
         // Get bullet's speed
         speed = gameObject.GetComponent<Rigidbody2D>().linearVelocity.magnitude;
 
-        // Set damage based on enemy and bullet's types
-        for (int i = 0; i < enemyStats.enemyWeaknesses.Length; i++)
-        {
-            if (bulletType == enemyStats.enemyWeaknesses[i])
-            {
-                bulletDamage *= 1.25f;
-                break;
-            }
-        }
-        for (int i = 0; i < enemyStats.enemyStrengths.Length; i++)
-        {
-            if (bulletType == enemyStats.enemyStrengths[i])
-            {
-                bulletDamage *= 0.75f;
-                break;
-            }
-        }
+    }
+
+    private static DamageType ParseDamageType(string value)
+    {
+        DamageType result;
+        if (string.Equals(value, "explosives", System.StringComparison.OrdinalIgnoreCase)) return DamageType.Explosive;
+        return System.Enum.TryParse(value, true, out result) ? result : DamageType.Basic;
     }
 
     void Update()
@@ -81,7 +71,7 @@ public class BulletTrackingScript : MonoBehaviour
         // If bullet and enemy are touching, both destruct
         else if (bulletCollider.IsTouching(enemyCollider))
         { 
-            enemyStats.enemyHealth -= bulletDamage;
+            enemyStats.ApplyDamage(bulletDamage, ParseDamageType(bulletType));
             Destroy(gameObject);
             enabled = false;
         }

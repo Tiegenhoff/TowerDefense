@@ -47,7 +47,13 @@ public class BulletScript : MonoBehaviour
                 continue;
             }
 
-            else Debug.Log("Enemies present!");
+            TurretUpgrade upgrade = GetComponent<TurretUpgrade>();
+            if (upgrade != null)
+            {
+                FireUpgradeable(upgrade);
+                yield return new WaitForSeconds(Mathf.Max(.02f, delay));
+                continue;
+            }
 
                 float defAngle = GetAngle(AimAtPlr);
             float angle;
@@ -77,6 +83,41 @@ public class BulletScript : MonoBehaviour
             }
             yield return new WaitForSeconds(delay);
         }
+    }
+
+    private void FireUpgradeable(TurretUpgrade upgrade)
+    {
+        if (player == null || bulletPrefab == null) return;
+        BulletTrackingScript template = bulletPrefab.GetComponent<BulletTrackingScript>();
+        if (template == null) return;
+        Vector2 dir = ((Vector2)player.transform.position - (Vector2)transform.position).normalized;
+        float baseDamage = template.bulletDamage * upgrade.DamageMultiplier;
+        Shoot(upgrade, dir, player.transform, baseDamage, template.bulletDamage * upgrade.TrueDamageFraction);
+        if (upgrade.path == UpgradePath.Wood && upgrade.secondLevel > 0)
+        {
+            float sideDamage = Mathf.Round(baseDamage * .3f * upgrade.secondLevel);
+            Shoot(upgrade, Rotate(dir, -20f), null, sideDamage, 0f);
+            Shoot(upgrade, Rotate(dir, 20f), null, sideDamage, 0f);
+        }
+        if (upgrade.path == UpgradePath.Brick && upgrade.secondLevel > 0)
+            for (int i = 0; i < upgrade.secondLevel * 2; i++)
+                Shoot(upgrade, Rotate(dir, Random.Range(-20f, 20f)), null, baseDamage, 0f);
+    }
+
+    private void Shoot(TurretUpgrade upgrade, Vector2 direction, Transform target, float damage, float trueDamage)
+    {
+        GameObject shot = Instantiate(bulletPrefab, transform.position + (Vector3)(direction * .3f), Quaternion.identity);
+        TurretProjectile projectile = shot.AddComponent<TurretProjectile>();
+        float chance = upgrade.path == UpgradePath.Wood ? .15f * upgrade.thirdLevel : 0f;
+        projectile.Configure(direction, target, velocity, damage, trueDamage, upgrade.ShotType, upgrade.Piercing,
+            turretRadius * 2f, chance, damage * chance);
+    }
+
+    private Vector2 Rotate(Vector2 direction, float degrees)
+    {
+        float r = degrees * Mathf.Deg2Rad;
+        return new Vector2(direction.x * Mathf.Cos(r) - direction.y * Mathf.Sin(r),
+            direction.x * Mathf.Sin(r) + direction.y * Mathf.Cos(r));
     }
 
     float GetAngle(bool plyrORandom)

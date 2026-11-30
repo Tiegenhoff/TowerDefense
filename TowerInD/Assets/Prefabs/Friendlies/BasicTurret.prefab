@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6849910000184322121}
   - component: {fileID: 6840673958172543468}
   - component: {fileID: 1489533168201982970}
+  - component: {fileID: 898000001}
   m_Layer: 0
   m_Name: BasicTurret
   m_TagString: Untagged
@@ -116,3 +117,23 @@ MonoBehaviour:
   delay: 1
   velocity: 10
   player: {fileID: 0}
+
+--- !u!114 &898000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8952672181182449673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 110177d9ad4a4b47a012fe15aa5d139a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TurretUpgrade
+  placementWoodCost: 5
+  pathCost: 5
+  upgradeCost: 5
+  path: 0
+  firstLevel: 0
+  secondLevel: 0
+  thirdLevel: 0
