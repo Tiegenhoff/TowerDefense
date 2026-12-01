@@ -20,13 +20,21 @@ public class Pathing : MonoBehaviour
     private Dictionary<SlowTurret, float> slows = new Dictionary<SlowTurret, float>();
     private Dictionary<LineAttackTurret, float> beamSlows = new Dictionary<LineAttackTurret, float>();
     private float frozenUntil;
-    public void Freeze(float duration) { frozenUntil = Mathf.Max(frozenUntil, Time.time + duration); }
-    public void SetBeamSlow(LineAttackTurret source, float multiplier) { if (source != null) beamSlows[source] = Mathf.Clamp(multiplier, .05f, 1f); }
+    private float slowImmunityUntil;
+    private int currentIndex;
+    private float segmentElapsed;
+    public void CleanseSlows(float immunitySeconds)
+    {
+        slows.Clear(); beamSlows.Clear(); frozenUntil = 0f;
+        slowImmunityUntil = Mathf.Max(slowImmunityUntil, Time.time + Mathf.Max(0f, immunitySeconds));
+    }
+    public void Freeze(float duration) { if (Time.time < slowImmunityUntil) return; frozenUntil = Mathf.Max(frozenUntil, Time.time + duration); }
+    public void SetBeamSlow(LineAttackTurret source, float multiplier) { if (source != null && Time.time >= slowImmunityUntil) beamSlows[source] = Mathf.Clamp(multiplier, .05f, 1f); }
     public void RemoveBeamSlow(LineAttackTurret source) { beamSlows.Remove(source); }
 
     public void SetSlow(SlowTurret source, float speedMultiplier)
     {
-        if (source != null)
+        if (source != null && Time.time >= slowImmunityUntil)
             slows[source] = Mathf.Clamp(speedMultiplier, 0.05f, 1f);
     }
 
@@ -42,7 +50,7 @@ public class Pathing : MonoBehaviour
         foreach (float value in slows.Values)
             multiplier = Mathf.Min(multiplier, value);
         foreach (float value in beamSlows.Values) multiplier = Mathf.Min(multiplier, value);
-        return multiplier;
+        return multiplier * EnemyAbility.MovementMultiplier(transform.position);
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -53,18 +61,28 @@ public class Pathing : MonoBehaviour
         pathDistance = 0f; distanceBeforeSegment = 0f; Progress = 0f;
         for (int index = 1; index < p.Count; index++) pathDistance += Vector3.Distance(p[index - 1], p[index]);
         moving = true;
+        currentIndex = 0; segmentElapsed = 0f;
         transform.position = p[0] + forwardSet;
         StartCoroutine(FollowPath());
     }
 
+    public bool BeginPassageFrom(Pathing leader)
+    {
+        if (leader == null || !leader.moving || leader.path == null || leader.currentIndex >= leader.path.Count - 1) return false;
+        path = leader.path; pathDistance = leader.pathDistance; distanceBeforeSegment = leader.distanceBeforeSegment;
+        currentIndex = leader.currentIndex; segmentElapsed = leader.tileSpeed > 0f ? Mathf.Clamp01(leader.segmentElapsed / leader.tileSpeed) * Mathf.Max(.001f, tileSpeed) : 0f;
+        Progress = leader.Progress; transform.position = leader.transform.position;
+        moving = true; StartCoroutine(FollowPath()); return true;
+    }
+
     private IEnumerator FollowPath()
     {
-        int i = 0;
+        int i = currentIndex;
 
         while (moving)
         {
             
-            float elapsedTime = 0;
+            float elapsedTime = segmentElapsed;
             segmentLength = Vector3.Distance(path[i], path[i + 1]);
             
 
@@ -77,12 +95,14 @@ public class Pathing : MonoBehaviour
                 Progress = pathDistance > 0f ? Mathf.Clamp01((distanceBeforeSegment + segmentLength * t) / pathDistance) : 0f;
 
                 elapsedTime += Time.deltaTime * CurrentSpeedMultiplier();
+                segmentElapsed = elapsedTime;
                 yield return null;
             }
 
             distanceBeforeSegment += segmentLength;
             Progress = pathDistance > 0f ? Mathf.Clamp01(distanceBeforeSegment / pathDistance) : 1f;
             i++;
+            currentIndex = i; segmentElapsed = 0f;
             transform.position = path[i] + forwardSet;
             
             // if at end

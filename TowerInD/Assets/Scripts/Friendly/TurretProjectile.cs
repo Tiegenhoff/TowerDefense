@@ -39,6 +39,12 @@ public class TurretProjectile : MonoBehaviour
         {
             EnemyModifiers enemy = contact.collider.GetComponentInParent<EnemyModifiers>();
             if (enemy == null || enemy.IsDefeated || !hit.Add(enemy)) continue;
+            EnemyAbility blocker = enemy.GetComponent<EnemyAbility>();
+            if (!piercing && blocker != null && blocker.BlocksSmallProjectile)
+            {
+                Destroy(gameObject);
+                return;
+            }
             Vector3 hitPosition = enemy.transform.position;
             float shotDamage = damage * (owner != null ? owner.SniperHitMultiplier(enemy) : 1f);
             Transform source = owner != null ? owner.transform : null;

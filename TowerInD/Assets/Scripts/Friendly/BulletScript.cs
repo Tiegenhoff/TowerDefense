@@ -51,7 +51,7 @@ public class BulletScript : MonoBehaviour
             if (upgrade != null)
             {
                 FireUpgradeable(upgrade);
-                yield return new WaitForSeconds(Mathf.Max(.02f, delay));
+                yield return StartCoroutine(EnemyAbility.AttackWait(transform, delay));
                 continue;
             }
 
@@ -81,7 +81,7 @@ public class BulletScript : MonoBehaviour
                 }
                 yield return new WaitForSeconds(repeatShotDelay);
             }
-            yield return new WaitForSeconds(delay);
+            yield return StartCoroutine(EnemyAbility.AttackWait(transform, delay));
         }
     }
 

@@ -23,7 +23,7 @@ public class PulseTurret : MonoBehaviour
     {
         while (true)
         {
-            yield return new WaitForSeconds(Mathf.Max(0.05f, pulseDelay));
+            yield return StartCoroutine(EnemyAbility.AttackWait(transform, pulseDelay));
             Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, Mathf.Max(0f, turretRadius * BufferTurret.AttackRangeMultiplier(transform)), enemyLayers);
             HashSet<Pathing> enemies = new HashSet<Pathing>();
             foreach (Collider2D hit in hits)

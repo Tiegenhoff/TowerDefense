@@ -73,9 +73,18 @@ public partial class LevelC : MonoBehaviour
         enemySelectionImage.sprite = selectedImage.sprite;
         enemySelectionImage.color = selectedColor;
         enemyName.text = "Selected Enemy: " + selectedEnemy.name;
-        enemyStats.text = "Health: " + selectedEnemy.GetComponent<EnemyModifiers>().enemyHealth + "\nWeaknesses: " 
-            + string.Join(", ", selectedEnemy.GetComponent<EnemyModifiers>().enemyWeaknesses) + "\nStrengths: " 
-            + string.Join(", ", selectedEnemy.GetComponent<EnemyModifiers>().enemyStrengths);
+        EnemyModifiers stats = selectedEnemy.GetComponent<EnemyModifiers>();
+        EnemyAbility special = selectedEnemy.GetComponent<EnemyAbility>();
+        if (stats != null)
+        {
+            string type = stats.materialType.ToString();
+            string weakness = stats.materialType == EnemyMaterialType.Wood ? "Fire x2, Steel x2, Explosive x3" :
+                stats.materialType == EnemyMaterialType.Brick ? "Fire x0.25, Steel x1, Explosive x2, Basic x0.3" :
+                "Fire x0.75, Steel x0.4, Explosive x1, Basic x0.15";
+            enemyStats.text = $"Health: {stats.enemyHealth} | {type}\n{weakness}" +
+                (special != null ? "\n" + special.Description() : "");
+        }
+
     }
 
 

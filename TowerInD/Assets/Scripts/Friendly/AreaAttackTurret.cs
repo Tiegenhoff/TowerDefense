@@ -13,7 +13,7 @@ public class AreaAttackTurret : MonoBehaviour
     {
         while (true)
         {
-            yield return new WaitForSeconds(Mathf.Max(.05f, attackDelay));
+            yield return StartCoroutine(EnemyAbility.AttackWait(transform, attackDelay));
             HashSet<EnemyModifiers> hit = new HashSet<EnemyModifiers>();
             foreach (Collider2D collider in Physics2D.OverlapCircleAll(transform.position, turretRadius * BufferTurret.AttackRangeMultiplier(transform)))
             {

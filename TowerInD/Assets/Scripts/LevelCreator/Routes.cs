@@ -12,4 +12,6 @@ public class Routes
 public class Waves
 {
     public List<GameObject> enemies;
+    // Stable prefab names survive scene changes and application restarts.
+    public List<string> enemyIds;
 }

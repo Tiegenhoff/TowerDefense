@@ -131,7 +131,12 @@ public partial class LevelPlay : MonoBehaviour
         string description = hoveredPath ? TowerUpgradeCatalog.PathDescription(u.kind, hoveredUpgrade) : TowerUpgradeCatalog.Description(u.kind, u.path, hoveredUpgrade);
         string cost = hoveredPath ? $"Cost: {u.pathCost} {new[] { "Wood", "Brick", "Steel" }[hoveredUpgrade]}" :
             u.path == UpgradePath.None ? "" : $"Cost: {u.upgradeCost} {u.PathMaterial}";
-        upgradeDescriptionText.text = description + (string.IsNullOrEmpty(cost) ? "" : "\n\n" + cost);
+        string heading = hoveredPath ? new[] { "Wood Path", "Brick Path", "Steel Path" }[hoveredUpgrade] :
+            u.path == UpgradePath.None ? "Upgrade" : TowerUpgradeCatalog.Name(u.kind, u.path, hoveredUpgrade);
+        int level = hoveredUpgrade == 0 ? u.firstLevel : hoveredUpgrade == 1 ? u.secondLevel : u.thirdLevel;
+        string levelText = !hoveredPath && u.path != UpgradePath.None ? " | LVL " + level : "";
+        upgradeDescriptionText.text = "<size=25><color=#F4CE83><b>" + heading + levelText + "</b></color></size>\n\n" + description +
+            (string.IsNullOrEmpty(cost) ? "" : "\n\n<b>" + cost + "</b>");
         upgradeDescriptionPanel.SetActive(true);
     }
     private void RefreshUpgradeMenu(string message = "")

@@ -35,6 +35,17 @@ public partial class LevelC : MonoBehaviour
             }
         }
 
+        if (waveList != null)
+        {
+            foreach (Waves wave in waveList)
+            {
+                if (wave == null) continue;
+                wave.enemyIds = new List<string>();
+                if (wave.enemies == null) continue;
+                foreach (GameObject enemy in wave.enemies)
+                    wave.enemyIds.Add(enemy != null ? enemy.name : "");
+            }
+        }
         NodePathLevelSave levelData = new NodePathLevelSave
         {
             mSave = newMSAVE,

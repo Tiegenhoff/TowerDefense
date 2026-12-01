@@ -9,18 +9,36 @@ public class EnemyModifiers : MonoBehaviour
 {
     public string enemyType;
     public EnemyMaterialType materialType;
+    [Tooltip("Enable for summoned enemies that should not grant buffer kill rewards.")]
+    public bool suppressBonusKillRewards;
     private bool fireWeakened;
+    private float wetUntil;
+    private int burnVersion;
+    public void CleanseBurns() { burnVersion++; }
+    public void ApplyWet(float seconds)
+    {
+        if (materialType != EnemyMaterialType.Steel) return;
+        wetUntil = Mathf.Max(wetUntil, Time.time + Mathf.Max(0f, seconds));
+        fireWeakened = false;
+        CleanseBurns();
+    }
 
     private float damageTakenBonus;
     private float bonusUntil;
     public float MaxHealth => maxHealth;
-    public void ApplyBurn(float damage, Transform source) { StartCoroutine(Burn(damage, source)); }
-    private IEnumerator Burn(float damage, Transform source)
+    private void RefreshCitadelLayer()
+    {
+        EnemyAbility a = GetComponent<EnemyAbility>();
+        if (a != null && a.ability == EnemyAbilityType.Citadel)
+            materialType = enemyHealth > maxHealth * (2f / 3f) ? EnemyMaterialType.Steel : enemyHealth > maxHealth / 3f ? EnemyMaterialType.Brick : EnemyMaterialType.Wood;
+    }
+    public void ApplyBurn(float damage, Transform source) { StartCoroutine(Burn(damage, source, burnVersion)); }
+    private IEnumerator Burn(float damage, Transform source, int version)
     {
         for (int i = 0; i < 2; i++)
         {
             yield return new WaitForSeconds(1f);
-            if (defeated) yield break;
+            if (defeated || version != burnVersion) yield break;
             ApplyDamage(damage, DamageType.Fire, 0, source);
         }
     }
@@ -33,11 +51,14 @@ public class EnemyModifiers : MonoBehaviour
     {
         if (defeated || amount <= 0f) return;
         enemyHealth -= amount;
-        if (enemyHealth <= 0f) { BufferTurret.RewardKill(source); Defeat(); }
+        RefreshCitadelLayer();
+        if (enemyHealth <= 0f) { if (!suppressBonusKillRewards) BufferTurret.RewardKill(source); Defeat(); }
     }
     public void ApplyDamage(float amount, DamageType type, float trueDamage = 0f, Transform source = null)
     {
         if (defeated || amount < 0f) return;
+        EnemyAbility special = GetComponent<EnemyAbility>();
+        RefreshCitadelLayer();
         float multiplier = 1f;
         switch (materialType)
         {
@@ -54,8 +75,8 @@ public class EnemyModifiers : MonoBehaviour
                 if (type == DamageType.Fire) multiplier = .75f;
                 else if (type == DamageType.Steel) multiplier = .4f;
                 else if (type == DamageType.Basic) multiplier = .15f;
-                if (fireWeakened && type != DamageType.Fire) multiplier *= 1.5f;
-                if (type == DamageType.Fire && amount > 0f) fireWeakened = true;
+                if (fireWeakened && type != DamageType.Fire) multiplier *= special != null && special.ability == EnemyAbilityType.Furnace ? special.heatedMultiplier : 1.5f;
+                if (type == DamageType.Fire && amount > 0f && Time.time >= wetUntil) fireWeakened = true;
                 break;
         }
         float aura = BufferTurret.AttackDamageMultiplier(source, this);
@@ -63,8 +84,9 @@ public class EnemyModifiers : MonoBehaviour
         float mark = Time.time < bonusUntil ? 1f + damageTakenBonus : 1f;
         float finalDamage = amount * multiplier * aura * slow * mark + Mathf.Max(0f, trueDamage);
         enemyHealth -= finalDamage;
+        RefreshCitadelLayer();
         SlowTurret.ShareDamage(this, finalDamage, source);
-        if (enemyHealth <= 0f) { BufferTurret.RewardKill(source); Defeat(); }
+        if (enemyHealth <= 0f) { if (!suppressBonusKillRewards) BufferTurret.RewardKill(source); Defeat(); }
     }
     public string[] enemyWeaknesses;
     public string[] enemyStrengths;
@@ -110,7 +132,9 @@ public class EnemyModifiers : MonoBehaviour
                 healthLabel.sortingOrder = 100;
             }
             if (!healthLabel.gameObject.activeSelf) healthLabel.gameObject.SetActive(true);
-            healthLabel.text = Mathf.Max(0f, enemyHealth).ToString("0.#") + " / " + maxHealth.ToString("0.#");
+            EnemyAbility ability = GetComponent<EnemyAbility>();
+            string layer = ability != null && ability.ability == EnemyAbilityType.Citadel ? materialType + " " : "";
+            healthLabel.text = layer + Mathf.Max(0f, enemyHealth).ToString("0.#") + " / " + maxHealth.ToString("0.#");
             healthLabel.transform.position = transform.position + new Vector3(0, 0.7f, -0.1f);
         }
         else if (healthLabel != null && healthLabel.gameObject.activeSelf)

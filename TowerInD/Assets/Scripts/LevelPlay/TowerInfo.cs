@@ -66,19 +66,26 @@ public static class TowerInfo
         if (prefab == null) return "";
         TurretUpgrade u = prefab.GetComponent<TurretUpgrade>();
         StringBuilder text = new StringBuilder();
-        text.Append("<b>").Append(DisplayName(prefab)).Append("</b>\n");
+        text.Append("<size=28><b>").Append(DisplayName(prefab)).Append("</b></size>\n\n");
+        text.Append("<color=#F4CE83><b>BASE STATS</b></color>\n");
         text.Append(Stats(prefab, false)).Append("\n");
-        if (u == null) return text.Append("No upgrade paths available.").ToString();
-        text.Append("Placement: ").Append(u.placementWoodCost).Append(" Wood\n");
-        if (u.kind == TowerKind.Area) return text.Append("No upgrade paths available yet.").ToString();
-        text.Append("Choose one path; up to four upgrades total.\n");
+        if (u == null) return text.Append("\nNo upgrade paths available.").ToString();
+        text.Append("\n<b>Placement:</b> ").Append(u.placementWoodCost).Append(" Wood\n");
+        if (u.kind == TowerKind.Area) return text.Append("\nNo upgrade paths available yet.").ToString();
+        text.Append("\nChoose one path. You can buy four upgrades in total.\n");
+        text.Append("<color=#B8C5D6>Scroll to see all paths and upgrades.</color>\n");
         for (int path = 0; path < 3; path++)
         {
             UpgradePath chosen = (UpgradePath)(path + 1);
-            text.Append("\n<b>").Append(chosen).Append(" path</b> — ").Append(u.pathCost).Append(' ').Append(chosen).Append("\n");
-            text.Append(TowerUpgradeCatalog.PathDescription(u.kind, path)).Append('\n');
+            text.Append("\n<size=24><color=#F4CE83><b>").Append(chosen.ToString().ToUpperInvariant()).Append(" PATH</b></color></size>\n");
+            text.Append("<b>Path cost:</b> ").Append(u.pathCost).Append(' ').Append(chosen).Append("\n");
+            text.Append(TowerUpgradeCatalog.PathDescription(u.kind, path)).Append("\n");
             for (int slot = 0; slot < 3; slot++)
-                text.Append("\n<b>").Append(TowerUpgradeCatalog.Name(u.kind, chosen, slot)).Append("</b> — ").Append(u.upgradeCost).Append(' ').Append(chosen).Append("\n").Append(TowerUpgradeCatalog.Description(u.kind, chosen, slot)).Append('\n');
+            {
+                text.Append("\n<b>").Append(TowerUpgradeCatalog.Name(u.kind, chosen, slot)).Append("</b>\n");
+                text.Append(TowerUpgradeCatalog.Description(u.kind, chosen, slot)).Append("\n");
+                text.Append("<color=#B8C5D6>Cost: ").Append(u.upgradeCost).Append(' ').Append(chosen).Append("</color>\n");
+            }
         }
         return text.ToString();
     }

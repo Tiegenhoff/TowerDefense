@@ -72,7 +72,7 @@ public class LineAttackTurret : MonoBehaviour
             }
             ClearSlow(); Destroy(effect);
             if (activeLineMaterial != null) Destroy(activeLineMaterial); activeLineMaterial = null;
-            yield return new WaitForSeconds(Mathf.Max(.02f, attackDelay));
+            yield return StartCoroutine(EnemyAbility.AttackWait(transform, attackDelay));
         }
     }
     private void ClearSlow() { foreach (Pathing p in slowed) if (p != null) p.RemoveBeamSlow(this); slowed.Clear(); }
