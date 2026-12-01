@@ -12,6 +12,8 @@ public partial class LevelPlay : MonoBehaviour
     private float nextStatsRefresh;
     public TMP_Text upgradeFirstText, upgradeSecondText, upgradeThirdText;
     public Button[] pathButtons;
+    [Tooltip("Path name and price labels in Wood, Brick, Steel order. Do not assign the info button text.")]
+    public TMP_Text[] pathLabels;
     public Button[] upgradeButtons;
     public Button targetPriorityButton;
     public TMP_Text targetPriorityText;
@@ -152,7 +154,7 @@ public partial class LevelPlay : MonoBehaviour
             Button b = pathButtons[i];
             if (b == null) continue;
             b.interactable = u != null && u.kind != TowerKind.Area && u.path == UpgradePath.None;
-            TMP_Text label = b.GetComponentInChildren<TMP_Text>(true);
+            TMP_Text label = pathLabels != null && i < pathLabels.Length ? pathLabels[i] : null;
             if (label != null && i < materialNames.Length)
             {
                 label.enableAutoSizing = true; label.fontSizeMin = 11; label.fontSizeMax = 20;
