@@ -188,12 +188,15 @@ public partial class LevelPlay : MonoBehaviour
         SlowTurretScript legacy = unit.GetComponent<SlowTurretScript>();
         AreaAttackTurret area = unit.GetComponent<AreaAttackTurret>();
         LineAttackTurret line = unit.GetComponent<LineAttackTurret>();
+        BufferTurret buffer = unit.GetComponent<BufferTurret>();
         if (bullet != null) { prefab = bullet.towerRadiusPrefab; radius = bullet.turretRadius; }
         else if (slow != null) { prefab = slow.towerRadiusPrefab; radius = slow.turretRadius; }
         else if (pulse != null) { prefab = pulse.towerRadiusPrefab; radius = pulse.turretRadius; }
         else if (legacy != null) { prefab = legacy.towerRadiusPrefab; radius = legacy.turretRadius; }
         else if (area != null) { prefab = area.towerRadiusPrefab; radius = area.turretRadius; }
         else if (line != null) { prefab = line.towerRadiusPrefab; radius = line.turretRadius; }
+        else if (buffer != null) { prefab = buffer.towerRadiusPrefab; radius = buffer.turretRadius; }
+        if (slow != null) prefab = null; // Slow's blue range is always visible.
         if (prefab != null)
         {
             selectedRadius = Instantiate(prefab, unit.transform.position, Quaternion.identity);
@@ -211,12 +214,15 @@ public partial class LevelPlay : MonoBehaviour
         SlowTurretScript legacy = selectedUnit.GetComponent<SlowTurretScript>();
         AreaAttackTurret area = selectedUnit.GetComponent<AreaAttackTurret>();
         LineAttackTurret line = selectedUnit.GetComponent<LineAttackTurret>();
+        BufferTurret buffer = selectedUnit.GetComponent<BufferTurret>();
         if (bullet != null) range = bullet.turretRadius;
         else if (slow != null) range = slow.turretRadius;
         else if (pulse != null) range = pulse.turretRadius;
         else if (legacy != null) range = legacy.turretRadius;
         else if (area != null) range = area.turretRadius;
         else if (line != null) range = line.turretRadius;
+        else if (buffer != null) range = buffer.CurrentRange;
+        if (buffer == null) range *= BufferTurret.AttackRangeMultiplier(selectedUnit.transform);
         SpriteRenderer render = selectedRadius.GetComponentInChildren<SpriteRenderer>();
         if (render == null || render.sprite == null) return;
         Vector3 spriteSize = render.sprite.bounds.size;

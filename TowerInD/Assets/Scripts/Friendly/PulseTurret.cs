@@ -24,7 +24,7 @@ public class PulseTurret : MonoBehaviour
         while (true)
         {
             yield return new WaitForSeconds(Mathf.Max(0.05f, pulseDelay));
-            Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, Mathf.Max(0f, turretRadius), enemyLayers);
+            Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, Mathf.Max(0f, turretRadius * BufferTurret.AttackRangeMultiplier(transform)), enemyLayers);
             HashSet<Pathing> enemies = new HashSet<Pathing>();
             foreach (Collider2D hit in hits)
             {
@@ -40,7 +40,7 @@ public class PulseTurret : MonoBehaviour
             foreach (Pathing enemy in enemies)
             {
                 EnemyModifiers stats = enemy.GetComponent<EnemyModifiers>();
-                if (stats != null) stats.ApplyDamage(damage, damageType);
+                if (stats != null) stats.ApplyDamage(damage, damageType, 0, transform);
                 else
                 {
                     EnemyMaterialDrop drop = enemy.GetComponent<EnemyMaterialDrop>();

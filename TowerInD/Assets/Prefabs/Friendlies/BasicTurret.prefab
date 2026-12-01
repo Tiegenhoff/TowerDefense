@@ -117,7 +117,6 @@ MonoBehaviour:
   delay: 1
   velocity: 10
   player: {fileID: 0}
-
 --- !u!114 &898000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -130,9 +129,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 110177d9ad4a4b47a012fe15aa5d139a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TurretUpgrade
+  kind: 0
   placementWoodCost: 5
-  pathCost: 5
-  upgradeCost: 5
+  pathCost: 4
+  upgradeCost: 3
   path: 0
   firstLevel: 0
   secondLevel: 0

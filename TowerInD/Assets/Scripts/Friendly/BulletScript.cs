@@ -39,7 +39,7 @@ public class BulletScript : MonoBehaviour
         while (true)
         {
             // Checks if any enemies exist within the turret's radius
-            player = FindTarget(turretRadius);
+            player = FindTarget(turretRadius * BufferTurret.AttackRangeMultiplier(transform));
             if (player == null)
             {
                 //Debug.Log("No enemies present");
@@ -88,18 +88,20 @@ public class BulletScript : MonoBehaviour
     private void FireUpgradeable(TurretUpgrade upgrade)
     {
         if (player == null || bulletPrefab == null) return;
+        if (upgrade.kind == TowerKind.Bomb) { FireBomb(upgrade); return; }
         BulletTrackingScript template = bulletPrefab.GetComponent<BulletTrackingScript>();
         if (template == null) return;
         Vector2 dir = ((Vector2)player.transform.position - (Vector2)transform.position).normalized;
-        float baseDamage = template.bulletDamage * upgrade.DamageMultiplier;
-        Shoot(upgrade, dir, player.transform, baseDamage, template.bulletDamage * upgrade.TrueDamageFraction);
-        if (upgrade.path == UpgradePath.Wood && upgrade.secondLevel > 0)
+        float baseDamage = template.bulletDamage * upgrade.DamageMultiplier * (upgrade.kind == TowerKind.Sniper ? 5f : 1f);
+        if (upgrade.kind == TowerKind.Sniper && upgrade.path == UpgradePath.Wood && Random.value < .08f * upgrade.secondLevel) baseDamage *= 2f;
+        Shoot(upgrade, dir, player.transform, baseDamage, template.bulletDamage * (upgrade.kind == TowerKind.Sniper ? 5f : 1f) * upgrade.TrueDamageFraction);
+        if (upgrade.kind == TowerKind.Basic && upgrade.path == UpgradePath.Wood && upgrade.secondLevel > 0)
         {
             float sideDamage = Mathf.Round(baseDamage * .3f * upgrade.secondLevel);
             Shoot(upgrade, Rotate(dir, -20f), null, sideDamage, 0f);
             Shoot(upgrade, Rotate(dir, 20f), null, sideDamage, 0f);
         }
-        if (upgrade.path == UpgradePath.Brick && upgrade.secondLevel > 0)
+        if (upgrade.kind == TowerKind.Basic && upgrade.path == UpgradePath.Brick && upgrade.secondLevel > 0)
             for (int i = 0; i < upgrade.secondLevel * 2; i++)
                 Shoot(upgrade, Rotate(dir, Random.Range(-20f, 20f)), null, baseDamage, 0f);
     }
@@ -108,9 +110,32 @@ public class BulletScript : MonoBehaviour
     {
         GameObject shot = Instantiate(bulletPrefab, transform.position + (Vector3)(direction * .3f), Quaternion.identity);
         TurretProjectile projectile = shot.AddComponent<TurretProjectile>();
-        float chance = upgrade.path == UpgradePath.Wood ? .15f * upgrade.thirdLevel : 0f;
+        float chance = upgrade.kind == TowerKind.Basic && upgrade.path == UpgradePath.Wood ? .15f * upgrade.thirdLevel : 0f;
         projectile.Configure(direction, target, velocity, damage, trueDamage, upgrade.ShotType, upgrade.Piercing,
-            turretRadius * 2f, chance, damage * chance);
+            turretRadius * BufferTurret.AttackRangeMultiplier(transform) * 2f, chance, damage * chance, upgrade);
+    }
+
+    private void FireBomb(TurretUpgrade upgrade)
+    {
+        CannonTrackingScript cannon = bulletPrefab.GetComponent<CannonTrackingScript>();
+        if (cannon == null || player == null) return;
+        Vector2 direction = ((Vector2)player.transform.position - (Vector2)transform.position).normalized;
+        int count = upgrade.path == UpgradePath.Brick && upgrade.thirdLevel > 0 ? 3 : 1;
+        float fraction = count > 1 ? .25f + .1f * upgrade.thirdLevel : 1f;
+        float blast = cannon.explosionRadius;
+        if (upgrade.path == UpgradePath.Wood) blast *= 1f + .1f * upgrade.secondLevel;
+        if (upgrade.path == UpgradePath.Brick) blast *= 1.2f * (1f + .2f * upgrade.secondLevel);
+        if (upgrade.path == UpgradePath.Steel) blast *= 1f + .25f * upgrade.secondLevel;
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 dir = Rotate(direction, i == 1 ? -15f : i == 2 ? 15f : 0f);
+            float distance = Vector2.Distance(transform.position, player.transform.position);
+            Vector3 impact = transform.position + (Vector3)(dir * distance);
+            GameObject obj = Instantiate(bulletPrefab, transform.position, Quaternion.identity);
+            BombProjectile bomb = obj.AddComponent<BombProjectile>();
+            bomb.Configure(impact, cannon.speed, cannon.bulletDamage * upgrade.DamageMultiplier * fraction,
+                blast, upgrade.path == UpgradePath.Wood ? upgrade.thirdLevel : 0, upgrade);
+        }
     }
 
     private Vector2 Rotate(Vector2 direction, float degrees)
@@ -142,16 +167,9 @@ public class BulletScript : MonoBehaviour
     // Checks within a circle radius from the turret for enemies
     GameObject FindTarget(float turretRadius)
     {
-        Collider2D[] targets = Physics2D.OverlapCircleAll(transform.position, turretRadius);
-
-        foreach (var target in targets)
-        {
-            if (target.CompareTag("Enemy"))
-            {
-                return target.gameObject;
-            }
-        }
-
-        return null;
+        Targeting targeting = GetComponent<Targeting>();
+        if (targeting == null) targeting = gameObject.AddComponent<Targeting>();
+        EnemyModifiers target = targeting.Find(turretRadius);
+        return target != null ? target.gameObject : null;
     }
 }

@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6849910000184322121}
   - component: {fileID: 6840673958172543468}
   - component: {fileID: 898000002}
+  - component: {fileID: 898000001}
   m_Layer: 0
   m_Name: LineTurret
   m_TagString: Untagged
@@ -83,7 +84,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 83973aaf62091b8409c0c8d5005b62c7, type: 3}
-  m_Color: {r: 0.3, g: 0.85, b: 1, a: 1}
+  m_Color: {r: 1, g: 0.5, b: 0.1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -105,10 +106,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da1e15ba8c1342e6b9991c6125ee3a12, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LineAttackTurret
-  turretRadius: 4
-  attackDelay: 3
+  turretRadius: 3
+  attackDelay: 6
   lineDuration: 1.5
   lineWidth: 0.12
   damage: 6
-  damageType: 2
+  damageType: 1
   towerRadiusPrefab: {fileID: 3056846481584931741, guid: e8bc933d1b63ab048b044e4a480e5421, type: 3}
+--- !u!114 &898000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8952672181182449673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 110177d9ad4a4b47a012fe15aa5d139a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TurretUpgrade
+  kind: 3
+  placementWoodCost: 10
+  pathCost: 4
+  upgradeCost: 3
+  path: 0
+  firstLevel: 0
+  secondLevel: 0
+  thirdLevel: 0

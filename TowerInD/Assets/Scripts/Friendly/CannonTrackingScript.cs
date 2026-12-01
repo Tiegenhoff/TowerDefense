@@ -88,7 +88,7 @@ public class CannonTrackingScript : MonoBehaviour
             if (target.CompareTag("Enemy"))
             {
                 enemyStats = target.GetComponent<EnemyModifiers>();
-                if (enemyStats != null && damaged.Add(enemyStats)) enemyStats.ApplyDamage(bulletDamage, DamageType.Explosive);
+                if (enemyStats != null && damaged.Add(enemyStats)) enemyStats.ApplyDamage(bulletDamage, DamageType.Explosive, 0, turret != null ? turret.transform : null);
             }
         }
     }

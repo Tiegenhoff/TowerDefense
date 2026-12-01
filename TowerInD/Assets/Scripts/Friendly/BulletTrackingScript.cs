@@ -71,7 +71,7 @@ public class BulletTrackingScript : MonoBehaviour
         // If bullet and enemy are touching, both destruct
         else if (bulletCollider.IsTouching(enemyCollider))
         { 
-            enemyStats.ApplyDamage(bulletDamage, ParseDamageType(bulletType));
+            enemyStats.ApplyDamage(bulletDamage, ParseDamageType(bulletType), 0, turret != null ? turret.transform : null);
             Destroy(gameObject);
             enabled = false;
         }

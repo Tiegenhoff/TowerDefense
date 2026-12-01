@@ -11,18 +11,55 @@ public partial class LevelPlay : MonoBehaviour
     public TMP_Text upgradeFirstText, upgradeSecondText, upgradeThirdText;
     public Button[] pathButtons;
     public Button[] upgradeButtons;
+    public Button targetPriorityButton;
+    public TMP_Text targetPriorityText;
+    public void CycleTargetPriority()
+    {
+        if (selectedUnit == null) return;
+        Targeting target = selectedUnit.GetComponent<Targeting>();
+        if (target == null) target = selectedUnit.AddComponent<Targeting>();
+        target.Cycle(); RefreshUpgradeMenu();
+    }
     [Min(0)] public int startingWood = 5;
+    [Header("Upgrade Tooltips")]
+    public GameObject upgradeDescriptionPanel;
+    public TMP_Text upgradeDescriptionText;
+    public TMP_Text scrapReturnText;
+    [TextArea(2, 5)] public string[] pathDescriptions = {
+        "Wood path: unlocks Wood upgrades and fires 25% faster.",
+        "Brick path: unlocks Brick upgrades, doubles damage and reduces attack speed by 30%.",
+        "Steel path: unlocks Steel upgrades and converts shots to Steel damage."
+    };
+    [TextArea(2, 5)] public string[] woodDescriptions = {
+        "Rapid Fire Hopper: +25% attack speed per level.",
+        "Multi Shot Loader: adds two non-homing side shots. Each level adds 30% of the main shot's damage to each side shot, rounded to a whole number.",
+        "Splinter: each hit has +15% chance per level to damage nearby enemies for 15% of the shot's damage per level."
+    };
+    [TextArea(2, 5)] public string[] brickDescriptions = {
+        "CounterWeight Crank: +50% damage per level; each level also reduces attack speed by 10%.",
+        "Flaming Chunks: changes shots to Fire, reduces their damage and adds two random shots within a 40-degree spread per level.",
+        "Extended Launch: +25% range per level."
+    };
+    [TextArea(2, 5)] public string[] steelDescriptions = {
+        "Tempered Bolts: +30% damage and +15% base damage as true damage per level.",
+        "Clockwork Spring: +35% attack speed and +10% range per level.",
+        "Kinetic Accelerator: +30% range per level. The first level also gives +10% damage and lets shots pierce enemies."
+    };
+    private int hoveredUpgrade = -1;
+    private bool hoveredPath;
     private Vector3Int selectedUnitCell;
     private TurretUpgrade SelectedUpgrade => selectedUnit == null ? null : selectedUnit.GetComponent<TurretUpgrade>();
 
     private void ShowUnitMenu(Vector3Int cell)
     {
+        HideUpgradeDescription();
         selectedUnitCell = cell;
         if (unitUpgradeMenu != null) { unitUpgradeMenu.SetActive(true); unitUpgradeMenu.transform.SetAsLastSibling(); }
         RefreshUpgradeMenu();
     }
     public void CloseUnitMenu()
     {
+        HideUpgradeDescription();
         if (unitUpgradeMenu != null) unitUpgradeMenu.SetActive(false);
         if (selectedRadius != null) Destroy(selectedRadius);
         selectedRadius = null; selectedUnit = null;
@@ -58,20 +95,78 @@ public partial class LevelPlay : MonoBehaviour
         CloseUnitMenu();
         Destroy(unit);
     }
+    public void ShowUpgradeDescription(int slot, bool isPath)
+    {
+        hoveredUpgrade = slot;
+        hoveredPath = isPath;
+        UpdateUpgradeDescription();
+    }
+    public void HideUpgradeDescription()
+    {
+        hoveredUpgrade = -1;
+        if (upgradeDescriptionPanel != null) upgradeDescriptionPanel.SetActive(false);
+    }
+    private void UpdateUpgradeDescription()
+    {
+        TurretUpgrade u = SelectedUpgrade;
+        if (u == null || hoveredUpgrade < 0 || hoveredUpgrade > 2 || upgradeDescriptionPanel == null || upgradeDescriptionText == null)
+        {
+            if (upgradeDescriptionPanel != null) upgradeDescriptionPanel.SetActive(false);
+            return;
+        }
+        string description = hoveredPath ? TowerUpgradeCatalog.PathDescription(u.kind, hoveredUpgrade) : TowerUpgradeCatalog.Description(u.kind, u.path, hoveredUpgrade);
+        string cost = hoveredPath ? $"Cost: {u.pathCost} {new[] { "Wood", "Brick", "Steel" }[hoveredUpgrade]}" :
+            u.path == UpgradePath.None ? "" : $"Cost: {u.upgradeCost} {u.PathMaterial}";
+        upgradeDescriptionText.text = description + (string.IsNullOrEmpty(cost) ? "" : "\n\n" + cost);
+        upgradeDescriptionPanel.SetActive(true);
+    }
     private void RefreshUpgradeMenu(string message = "")
     {
         if (unitUpgradeTitle != null) unitUpgradeTitle.text = selectedUnit == null ? "Unit" : selectedUnit.name.Replace("(Clone)", "");
         TurretUpgrade u = SelectedUpgrade;
         if (unitUpgradeStatus != null) unitUpgradeStatus.text = u == null ? "No upgrades for this unit yet." :
-            $"{u.path} | {u.TotalLevels}/4 upgrades | Path {u.pathCost}, upgrade {u.upgradeCost}\n{message}";
-        foreach (Button b in pathButtons) if (b != null) b.interactable = u != null && u.path == UpgradePath.None;
+            $"{u.path} | {u.TotalLevels}/4 upgrades\n{message}";
+        string[] materialNames = { "Wood", "Brick", "Steel" };
+        for (int i = 0; pathButtons != null && i < pathButtons.Length; i++)
+        {
+            Button b = pathButtons[i];
+            if (b == null) continue;
+            b.interactable = u != null && u.kind != TowerKind.Area && u.path == UpgradePath.None;
+            TMP_Text label = b.GetComponentInChildren<TMP_Text>(true);
+            if (label != null && i < materialNames.Length)
+            {
+                label.enableAutoSizing = true; label.fontSizeMin = 11; label.fontSizeMax = 20;
+                label.text = materialNames[i] + " Path" + (u != null ? $"\n{u.pathCost} {materialNames[i]}" : "");
+            }
+        }
         foreach (Button b in upgradeButtons) if (b != null) b.interactable = u != null && u.path != UpgradePath.None && u.TotalLevels < 4;
-        string[] names = u == null || u.path == UpgradePath.None ? new[] { "Upgrade 1", "Upgrade 2", "Upgrade 3" } :
-            u.path == UpgradePath.Wood ? new[] { "Rapid Fire Hopper", "Multi Shot Loader", "Splinter" } :
-            u.path == UpgradePath.Brick ? new[] { "CounterWeight Crank", "Flaming Chunks", "Extended Launch" } :
-            new[] { "Tempered Bolts", "Clockwork Spring", "Kinetic Accelerator" };
-        if (upgradeFirstText != null) upgradeFirstText.text = names[0] + (u != null ? " (" + u.firstLevel + ")" : "");
-        if (upgradeSecondText != null) upgradeSecondText.text = names[1] + (u != null ? " (" + u.secondLevel + ")" : "");
-        if (upgradeThirdText != null) upgradeThirdText.text = names[2] + (u != null ? " (" + u.thirdLevel + ")" : "");
+        string[] names = { "Upgrade 1", "Upgrade 2", "Upgrade 3" };
+        if (u != null && u.path != UpgradePath.None)
+            for (int i = 0; i < 3; i++) names[i] = TowerUpgradeCatalog.Name(u.kind, u.path, i);
+        bool choosesTarget = selectedUnit != null && (selectedUnit.GetComponent<BulletScript>() != null || selectedUnit.GetComponent<LineAttackTurret>() != null);
+        if (targetPriorityButton != null) targetPriorityButton.interactable = choosesTarget;
+        if (targetPriorityText != null)
+        {
+            Targeting target = choosesTarget ? selectedUnit.GetComponent<Targeting>() : null;
+            if (choosesTarget && target == null) target = selectedUnit.AddComponent<Targeting>();
+            targetPriorityText.text = choosesTarget ? "Target: " + target.priority : "Targets all in range";
+        }
+        SetUpgradeLabel(upgradeFirstText, names[0], u != null ? u.firstLevel : 0, u);
+        SetUpgradeLabel(upgradeSecondText, names[1], u != null ? u.secondLevel : 0, u);
+        SetUpgradeLabel(upgradeThirdText, names[2], u != null ? u.thirdLevel : 0, u);
+        if (scrapReturnText != null)
+        {
+            scrapReturnText.enableAutoSizing = true;
+            scrapReturnText.fontSizeMin = 10;
+            scrapReturnText.fontSizeMax = 20;
+            scrapReturnText.text = u == null ? "Scrap | Return: 0" : $"Scrap | Return\n{u.WoodRefund} Wood  {u.BrickRefund} Brick  {u.SteelRefund} Steel";
+        }
+        if (hoveredUpgrade >= 0) UpdateUpgradeDescription();
+    }
+    private static void SetUpgradeLabel(TMP_Text label, string name, int level, TurretUpgrade u)
+    {
+        if (label == null) return;
+        label.enableAutoSizing = true; label.fontSizeMin = 12; label.fontSizeMax = 22;
+        label.text = name + " | LVL " + level + (u != null && u.path != UpgradePath.None ? $"\nCost: {u.upgradeCost} {u.PathMaterial}" : "");
     }
 }

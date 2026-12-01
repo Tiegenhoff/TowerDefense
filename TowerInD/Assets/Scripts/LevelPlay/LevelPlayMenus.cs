@@ -1,4 +1,5 @@
 using UnityEngine;
+using TMPro;
 using UnityEngine.SceneManagement;
 
 public partial class LevelPlay : MonoBehaviour
@@ -8,14 +9,21 @@ public partial class LevelPlay : MonoBehaviour
     [SerializeField] private GameObject gameOverOverlay;
     [Tooltip("MainHub must be included in Build Settings / Build Profiles.")]
     public string mainHubScene = "MainHub";
+    [Header("Manual Pause")]
+    public TMP_Text pauseButtonText;
+    private bool manualPause;
+    private bool settingsPause;
     private bool gameOver;
     private bool ownsPause;
     private float timeBeforePause = 1f;
 
     private void CreateLevelMenus()
     {
+        if (pauseButtonText != null) pauseButtonText.text = "Pause";
         if (settingsOverlay != null) settingsOverlay.SetActive(false);
         if (gameOverOverlay != null) gameOverOverlay.SetActive(false);
+        if (unitUpgradeMenu != null) unitUpgradeMenu.SetActive(false);
+        if (upgradeDescriptionPanel != null) upgradeDescriptionPanel.SetActive(false);
         if (healthToggleLabel != null)
             healthToggleLabel.text = showEnemyHealth ? "Enemy HP: ON" : "Enemy HP: OFF";
         if (settingsOverlay == null || gameOverOverlay == null)
@@ -26,7 +34,8 @@ public partial class LevelPlay : MonoBehaviour
     {
         if (gameOver || settingsOverlay == null) return;
         StopUnitPlacement();
-        PauseLevel();
+        settingsPause = true;
+        RefreshPauseState();
         settingsOverlay.transform.SetAsLastSibling();
         settingsOverlay.SetActive(true);
     }
@@ -34,7 +43,8 @@ public partial class LevelPlay : MonoBehaviour
     public void CloseSettings()
     {
         if (settingsOverlay != null) settingsOverlay.SetActive(false);
-        if (!gameOver) ResumeLevel();
+        settingsPause = false;
+        RefreshPauseState();
     }
 
     private void ShowGameOver()
@@ -43,7 +53,8 @@ public partial class LevelPlay : MonoBehaviour
         gameOver = true;
         StopUnitPlacement();
         if (settingsOverlay != null) settingsOverlay.SetActive(false);
-        PauseLevel();
+        settingsPause = false;
+        RefreshPauseState();
         if (gameOverOverlay != null)
         {
             gameOverOverlay.transform.SetAsLastSibling();
@@ -51,10 +62,23 @@ public partial class LevelPlay : MonoBehaviour
         }
     }
 
-    private void PauseLevel()
+    public void ToggleManualPause()
     {
-        if (!ownsPause) { timeBeforePause = Time.timeScale; ownsPause = true; }
-        Time.timeScale = 0f;
+        if (gameOver) return;
+        manualPause = !manualPause;
+        RefreshPauseState();
+    }
+
+    private void RefreshPauseState()
+    {
+        bool shouldPause = manualPause || settingsPause || gameOver;
+        if (shouldPause)
+        {
+            if (!ownsPause) { timeBeforePause = Time.timeScale; ownsPause = true; }
+            Time.timeScale = 0f;
+        }
+        else ResumeLevel();
+        if (pauseButtonText != null) pauseButtonText.text = manualPause ? "Resume" : "Pause";
     }
 
     private void ResumeLevel()

@@ -11,8 +11,7 @@ GameObject:
   - component: {fileID: 6849910000184322121}
   - component: {fileID: 6840673958172543468}
   - component: {fileID: 295590457639066957}
-  - component: {fileID: 2724861657630907241}
-  - component: {fileID: -7612264628523613843}
+  - component: {fileID: 898000001}
   m_Layer: 0
   m_Name: SlowTurret
   m_TagString: Untagged
@@ -104,73 +103,34 @@ MonoBehaviour:
   m_GameObject: {fileID: 8952672181182449673}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1335a67a8bbe9e64782ed3ed98c2deb3, type: 3}
+  m_Script: {fileID: 11500000, guid: b692ca875b2fda14ba1f3b79dbdbede5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SlowTurretScript
+  m_EditorClassIdentifier: Assembly-CSharp::SlowTurret
   towerRadiusPrefab: {fileID: 3056846481584931741, guid: e8bc933d1b63ab048b044e4a480e5421, type: 3}
   turretRadius: 1.5
-  newTileSpeed: 0.75
-  player: {fileID: 0}
---- !u!58 &2724861657630907241
-CircleCollider2D:
+  resinSprite: {fileID: 4118002117299471190, guid: 3846da12339fc904fa4a39412b92d82f, type: 3}
+  speedMultiplier: 0.8
+  scanInterval: 0.1
+  enemyLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!114 &898000001
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8952672181182449673}
   m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 1
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_Radius: 3
---- !u!50 &-7612264628523613843
-Rigidbody2D:
-  serializedVersion: 5
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8952672181182449673}
-  m_BodyType: 0
-  m_Simulated: 1
-  m_UseFullKinematicContacts: 0
-  m_UseAutoMass: 0
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_GravityScale: 0
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_Interpolate: 0
-  m_SleepingMode: 1
-  m_CollisionDetection: 0
-  m_Constraints: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 110177d9ad4a4b47a012fe15aa5d139a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TurretUpgrade
+  kind: 2
+  placementWoodCost: 7
+  pathCost: 4
+  upgradeCost: 3
+  path: 0
+  firstLevel: 0
+  secondLevel: 0
+  thirdLevel: 0

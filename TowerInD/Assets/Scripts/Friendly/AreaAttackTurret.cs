@@ -15,10 +15,10 @@ public class AreaAttackTurret : MonoBehaviour
         {
             yield return new WaitForSeconds(Mathf.Max(.05f, attackDelay));
             HashSet<EnemyModifiers> hit = new HashSet<EnemyModifiers>();
-            foreach (Collider2D collider in Physics2D.OverlapCircleAll(transform.position, turretRadius))
+            foreach (Collider2D collider in Physics2D.OverlapCircleAll(transform.position, turretRadius * BufferTurret.AttackRangeMultiplier(transform)))
             {
                 EnemyModifiers enemy = collider.GetComponentInParent<EnemyModifiers>();
-                if (enemy != null && hit.Add(enemy)) enemy.ApplyDamage(damage, damageType);
+                if (enemy != null && hit.Add(enemy)) enemy.ApplyDamage(damage, damageType, 0, transform);
             }
         }
     }

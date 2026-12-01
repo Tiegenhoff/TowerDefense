@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro;
+using System.Collections;
 
 public enum EnemyMaterialType { Wood, Brick, Steel }
 public enum DamageType { Basic, Fire, Steel, Explosive }
@@ -10,7 +11,31 @@ public class EnemyModifiers : MonoBehaviour
     public EnemyMaterialType materialType;
     private bool fireWeakened;
 
-    public void ApplyDamage(float amount, DamageType type, float trueDamage = 0f)
+    private float damageTakenBonus;
+    private float bonusUntil;
+    public float MaxHealth => maxHealth;
+    public void ApplyBurn(float damage, Transform source) { StartCoroutine(Burn(damage, source)); }
+    private IEnumerator Burn(float damage, Transform source)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            yield return new WaitForSeconds(1f);
+            if (defeated) yield break;
+            ApplyDamage(damage, DamageType.Fire, 0, source);
+        }
+    }
+    public void ApplyTemporaryBonus(float bonus, float seconds)
+    {
+        if (Time.time >= bonusUntil || bonus >= damageTakenBonus) damageTakenBonus = bonus;
+        bonusUntil = Mathf.Max(bonusUntil, Time.time + seconds);
+    }
+    public void ApplySharedDamage(float amount, Transform source)
+    {
+        if (defeated || amount <= 0f) return;
+        enemyHealth -= amount;
+        if (enemyHealth <= 0f) { BufferTurret.RewardKill(source); Defeat(); }
+    }
+    public void ApplyDamage(float amount, DamageType type, float trueDamage = 0f, Transform source = null)
     {
         if (defeated || amount < 0f) return;
         float multiplier = 1f;
@@ -33,8 +58,13 @@ public class EnemyModifiers : MonoBehaviour
                 if (type == DamageType.Fire && amount > 0f) fireWeakened = true;
                 break;
         }
-        enemyHealth -= amount * multiplier + Mathf.Max(0f, trueDamage);
-        if (enemyHealth <= 0f) Defeat();
+        float aura = BufferTurret.AttackDamageMultiplier(source, this);
+        float slow = SlowTurret.DamageMultiplier(this, type);
+        float mark = Time.time < bonusUntil ? 1f + damageTakenBonus : 1f;
+        float finalDamage = amount * multiplier * aura * slow * mark + Mathf.Max(0f, trueDamage);
+        enemyHealth -= finalDamage;
+        SlowTurret.ShareDamage(this, finalDamage, source);
+        if (enemyHealth <= 0f) { BufferTurret.RewardKill(source); Defeat(); }
     }
     public string[] enemyWeaknesses;
     public string[] enemyStrengths;
@@ -104,6 +134,7 @@ public class EnemyModifiers : MonoBehaviour
     public void Defeat()
     {
         if (defeated) return;
+        SlowTurret.OnDeath(this);
         defeated = true;
         EnemyMaterialDrop drop = GetComponent<EnemyMaterialDrop>();
         if (drop != null) drop.DropMaterial();
