@@ -1,8 +1,6 @@
-using JetBrains.Annotations;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using static UnityEngine.GraphicsBuffer;
 
 public class Pathing : MonoBehaviour
 {
@@ -115,7 +113,7 @@ public class Pathing : MonoBehaviour
             stats.Defeat();
         else
         {
-            LevelPlay level = FindFirstObjectByType<LevelPlay>();
+            LevelPlay level = FindAnyObjectByType<LevelPlay>();
             if (level != null) level.LoseLives(stats != null ? Mathf.Max(0f, stats.enemyHealth) : 1f);
             Destroy(gameObject);
         }

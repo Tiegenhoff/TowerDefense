@@ -44,12 +44,15 @@ public class SlowTurret : MonoBehaviour
             {
                 Pathing enemy = hit.GetComponentInParent<Pathing>();
                 if (enemy == null || !enemy.isActiveAndEnabled) continue;
-                inside.Add(enemy); enemy.SetSlow(this, speedMultiplier);
+                inside.Add(enemy);
+                enemy.SetSlow(this, speedMultiplier);
             }
             foreach (Pathing enemy in affected) if (enemy != null && !inside.Contains(enemy)) enemy.RemoveSlow(this);
-            affected.Clear(); foreach (Pathing e in inside) affected.Add(e);
-            TurretUpgrade u = GetComponent<TurretUpgrade>();
-            bool canQuake = u != null && u.path == UpgradePath.Brick && u.thirdLevel > 0;
+            affected.Clear();
+            foreach (Pathing enemy in inside)
+                affected.Add(enemy);
+            TurretUpgrade upgrade = GetComponent<TurretUpgrade>();
+            bool canQuake = upgrade != null && upgrade.path == UpgradePath.Brick && upgrade.thirdLevel > 0;
             if (canQuake && !quakeEnabled) nextQuake = Time.time + 20f;
             quakeEnabled = canQuake;
             if (canQuake && Time.time >= nextQuake)
@@ -60,7 +63,7 @@ public class SlowTurret : MonoBehaviour
                     Pathing enemy = hit.GetComponentInParent<Pathing>();
                     if (enemy != null && frozen.Add(enemy)) enemy.Freeze(1f);
                 }
-                nextQuake = Time.time + Mathf.Max(1f, 20f - 3f * (u.thirdLevel - 1));
+                nextQuake = Time.time + Mathf.Max(1f, 20f - 3f * (upgrade.thirdLevel - 1));
             }
             yield return new WaitForSeconds(Mathf.Max(.02f, scanInterval));
         }
@@ -75,19 +78,19 @@ public class SlowTurret : MonoBehaviour
     public static float DamageMultiplier(EnemyModifiers enemy, DamageType type)
     {
         float multiplier = 1f;
-        foreach (SlowTurret field in FindObjectsByType<SlowTurret>(FindObjectsSortMode.None))
+        foreach (SlowTurret field in FindObjectsByType<SlowTurret>())
         {
             if (!field.Affects(enemy)) continue;
-            TurretUpgrade u = field.GetComponent<TurretUpgrade>();
-            if (u == null) continue;
-            if (u.path == UpgradePath.Wood && u.secondLevel > 0)
+            TurretUpgrade upgrade = field.GetComponent<TurretUpgrade>();
+            if (upgrade == null) continue;
+            if (upgrade.path == UpgradePath.Wood && upgrade.secondLevel > 0)
             {
-                if (type == DamageType.Fire) multiplier *= 1f + .25f * u.secondLevel;
-                if (enemy.materialType == EnemyMaterialType.Steel) multiplier *= 1f + .1f * u.secondLevel;
+                if (type == DamageType.Fire) multiplier *= 1f + .25f * upgrade.secondLevel;
+                if (enemy.materialType == EnemyMaterialType.Steel) multiplier *= 1f + .1f * upgrade.secondLevel;
             }
-            if (u.path == UpgradePath.Brick && u.secondLevel > 0)
+            if (upgrade.path == UpgradePath.Brick && upgrade.secondLevel > 0)
             {
-                multiplier *= 1f + (enemy.materialType == EnemyMaterialType.Brick ? .15f : .1f) * u.secondLevel;
+                multiplier *= 1f + (enemy.materialType == EnemyMaterialType.Brick ? .15f : .1f) * upgrade.secondLevel;
                 if (type == DamageType.Explosive) multiplier *= 1.5f;
             }
         }
@@ -95,28 +98,30 @@ public class SlowTurret : MonoBehaviour
     }
     public static void OnDeath(EnemyModifiers enemy)
     {
-        foreach (SlowTurret field in FindObjectsByType<SlowTurret>(FindObjectsSortMode.None))
+        foreach (SlowTurret field in FindObjectsByType<SlowTurret>())
         {
-            TurretUpgrade u = field.GetComponent<TurretUpgrade>();
-            if (u == null || u.path != UpgradePath.Wood || u.thirdLevel <= 0 || !field.Affects(enemy)) continue;
+            TurretUpgrade upgrade = field.GetComponent<TurretUpgrade>();
+            if (upgrade == null || upgrade.path != UpgradePath.Wood || upgrade.thirdLevel <= 0 || !field.Affects(enemy)) continue;
             GameObject resin = new GameObject("Splintering Resin");
             resin.transform.position = enemy.transform.position;
             if (field.resinSprite != null)
             {
                 SpriteRenderer sr = resin.AddComponent<SpriteRenderer>();
-                sr.sprite = field.resinSprite; sr.sortingOrder = 1;
+                sr.sprite = field.resinSprite;
+                sr.sortingOrder = 1;
                 resin.transform.localScale = Vector3.one * .25f;
             }
             ResinTrap trap = resin.AddComponent<ResinTrap>();
-            trap.damage = u.thirdLevel; trap.source = field.transform;
+            trap.damage = upgrade.thirdLevel;
+            trap.source = field.transform;
         }
     }
     public static void ShareDamage(EnemyModifiers primary, float damage, Transform source)
     {
-        foreach (SlowTurret field in FindObjectsByType<SlowTurret>(FindObjectsSortMode.None))
+        foreach (SlowTurret field in FindObjectsByType<SlowTurret>())
         {
-            TurretUpgrade u = field.GetComponent<TurretUpgrade>();
-            if (u == null || u.path != UpgradePath.Steel || u.secondLevel == 0 || !field.Affects(primary)) continue;
+            TurretUpgrade upgrade = field.GetComponent<TurretUpgrade>();
+            if (upgrade == null || upgrade.path != UpgradePath.Steel || upgrade.secondLevel == 0 || !field.Affects(primary)) continue;
             List<EnemyModifiers> others = new List<EnemyModifiers>();
             foreach (Pathing e in field.affected)
             {
@@ -125,7 +130,7 @@ public class SlowTurret : MonoBehaviour
                 if (stats != null && stats != primary && !stats.IsDefeated) others.Add(stats);
             }
             if (others.Count == 0) continue;
-            float shared = damage * .15f * u.secondLevel / others.Count;
+            float shared = damage * .15f * upgrade.secondLevel / others.Count;
             foreach (EnemyModifiers other in others) other.ApplySharedDamage(shared, source);
         }
     }
@@ -136,15 +141,24 @@ public class ResinTrap : MonoBehaviour
     public float damage;
     public Transform source;
     private float expires;
-    private void Start() { expires = Time.time + 10f; }
+    private void Start()
+    {
+        expires = Time.time + 10f;
+    }
     private void Update()
     {
-        if (Time.time >= expires) { Destroy(gameObject); return; }
+        if (Time.time >= expires)
+        {
+            Destroy(gameObject);
+            return;
+        }
         foreach (Collider2D hit in Physics2D.OverlapCircleAll(transform.position, .22f))
         {
             EnemyModifiers enemy = hit.GetComponentInParent<EnemyModifiers>();
             if (enemy == null || enemy.IsDefeated) continue;
-            enemy.ApplyDamage(damage, DamageType.Basic, 0, source); Destroy(gameObject); return;
+            enemy.ApplyDamage(damage, DamageType.Basic, 0, source);
+            Destroy(gameObject);
+            return;
         }
     }
 }

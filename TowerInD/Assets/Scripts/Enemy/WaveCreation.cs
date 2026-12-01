@@ -1,4 +1,3 @@
-using NUnit.Framework;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -30,7 +29,11 @@ public class WaveCreation : MonoBehaviour
             foreach (string id in wave.enemyIds)
             {
                 GameObject prefab = enemyCatalog.Find(item => item != null && item.name == id);
-                if (prefab == null) { Debug.LogWarning("Enemy prefab '" + id + "' is missing from the wave catalog.", this); continue; }
+                if (prefab == null)
+                {
+                    Debug.LogWarning("Enemy prefab '" + id + "' is missing from the wave catalog.", this);
+                    continue;
+                }
                 wave.enemies.Add(prefab);
             }
         }
@@ -40,25 +43,33 @@ public class WaveCreation : MonoBehaviour
     // run through each wave and initialize enemy gameobjects
     public IEnumerator RunWaves(float spawnRate, float breakTime, List<Routes> tracks)
     {
-        int i = 0;
-        while (i < enemyWave.Count)
+        int waveIndex = 0;
+        while (waveIndex < enemyWave.Count)
         {
-            Debug.Log($"Wave: {i + 1}");
-            if (enemyWave[i] == null || enemyWave[i].enemies == null) { i++; continue; }
-            foreach (GameObject enemy in enemyWave[i].enemies)
+            Debug.Log($"Wave: {waveIndex + 1}");
+            if (enemyWave[waveIndex] == null || enemyWave[waveIndex].enemies == null)
             {
-                if (enemy == null) { Debug.LogWarning("Skipping an unresolved enemy in wave " + (i + 1), this); continue; }
+                waveIndex++;
+                continue;
+            }
+            foreach (GameObject enemy in enemyWave[waveIndex].enemies)
+            {
+                if (enemy == null)
+                {
+                    Debug.LogWarning("Skipping an unresolved enemy in wave " + (waveIndex + 1), this);
+                    continue;
+                }
                 GameObject enemyInitialized = Instantiate(enemy);
                 Pathing enemyPath = enemyInitialized.GetComponent<Pathing>();
                 
                 // pick a random path to follow
-                int pathPick = Random.Range (0, tracks.Count);
-                enemyPath.BeginPassage(tracks[pathPick].path);
+                int pathIndex = Random.Range(0, tracks.Count);
+                enemyPath.BeginPassage(tracks[pathIndex].path);
 
                 yield return new WaitForSeconds(spawnRate);
             }
 
-            i++;
+            waveIndex++;
             yield return new WaitForSeconds(breakTime);
         }
 

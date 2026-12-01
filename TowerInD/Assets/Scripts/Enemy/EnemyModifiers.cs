@@ -113,7 +113,7 @@ public class EnemyModifiers : MonoBehaviour
 
     private void Start()
     {
-        level = FindFirstObjectByType<LevelPlay>();
+        level = FindAnyObjectByType<LevelPlay>();
     }
 
     private void Update()

@@ -1,8 +1,6 @@
 using System.Collections;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UIElements;
 
 public class CameraDrag : MonoBehaviour
 {
@@ -68,5 +66,10 @@ public class CameraDrag : MonoBehaviour
         {
             cam.orthographicSize++;
         }
+    }
+
+    public void Center()
+    {
+        cam.transform.position = new Vector3(8.89f, 5f, -10f);
     }
 }

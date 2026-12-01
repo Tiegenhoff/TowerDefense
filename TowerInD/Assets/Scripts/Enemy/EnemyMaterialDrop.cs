@@ -24,7 +24,7 @@ public class EnemyMaterialDrop : MonoBehaviour
             Debug.LogWarning("Assign a material sprite to " + name + ".", this);
             return;
         }
-        LevelPlay level = FindFirstObjectByType<LevelPlay>();
+        LevelPlay level = FindAnyObjectByType<LevelPlay>();
         if (level != null)
             level.AddMaterial(string.IsNullOrWhiteSpace(materialId) ? materialSprite.name : materialId, materialAmount);
         else
