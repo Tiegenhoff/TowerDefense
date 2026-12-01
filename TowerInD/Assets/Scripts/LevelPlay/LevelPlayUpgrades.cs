@@ -8,6 +8,8 @@ public partial class LevelPlay : MonoBehaviour
     public GameObject unitUpgradeMenu;
     public TMP_Text unitUpgradeTitle;
     public TMP_Text unitUpgradeStatus;
+    public TMP_Text unitStatsText;
+    private float nextStatsRefresh;
     public TMP_Text upgradeFirstText, upgradeSecondText, upgradeThirdText;
     public Button[] pathButtons;
     public Button[] upgradeButtons;
@@ -20,7 +22,6 @@ public partial class LevelPlay : MonoBehaviour
         if (target == null) target = selectedUnit.AddComponent<Targeting>();
         target.Cycle(); RefreshUpgradeMenu();
     }
-    [Min(0)] public int startingWood = 5;
     [Header("Upgrade Tooltips")]
     public GameObject upgradeDescriptionPanel;
     public TMP_Text upgradeDescriptionText;
@@ -47,19 +48,20 @@ public partial class LevelPlay : MonoBehaviour
     };
     private int hoveredUpgrade = -1;
     private bool hoveredPath;
+    private bool pinnedUpgradeDescription;
     private Vector3Int selectedUnitCell;
     private TurretUpgrade SelectedUpgrade => selectedUnit == null ? null : selectedUnit.GetComponent<TurretUpgrade>();
 
     private void ShowUnitMenu(Vector3Int cell)
     {
-        HideUpgradeDescription();
+        CloseUpgradeDescription();
         selectedUnitCell = cell;
         if (unitUpgradeMenu != null) { unitUpgradeMenu.SetActive(true); unitUpgradeMenu.transform.SetAsLastSibling(); }
         RefreshUpgradeMenu();
     }
     public void CloseUnitMenu()
     {
-        HideUpgradeDescription();
+        CloseUpgradeDescription();
         if (unitUpgradeMenu != null) unitUpgradeMenu.SetActive(false);
         if (selectedRadius != null) Destroy(selectedRadius);
         selectedRadius = null; selectedUnit = null;
@@ -97,12 +99,24 @@ public partial class LevelPlay : MonoBehaviour
     }
     public void ShowUpgradeDescription(int slot, bool isPath)
     {
+        if (pinnedUpgradeDescription) return;
         hoveredUpgrade = slot;
         hoveredPath = isPath;
         UpdateUpgradeDescription();
     }
+    public void PinUpgradeDescription(int slot, bool isPath)
+    {
+        pinnedUpgradeDescription = true;
+        hoveredUpgrade = slot; hoveredPath = isPath;
+        UpdateUpgradeDescription();
+    }
     public void HideUpgradeDescription()
     {
+        if (!pinnedUpgradeDescription) CloseUpgradeDescription();
+    }
+    public void CloseUpgradeDescription()
+    {
+        pinnedUpgradeDescription = false;
         hoveredUpgrade = -1;
         if (upgradeDescriptionPanel != null) upgradeDescriptionPanel.SetActive(false);
     }
@@ -122,7 +136,8 @@ public partial class LevelPlay : MonoBehaviour
     }
     private void RefreshUpgradeMenu(string message = "")
     {
-        if (unitUpgradeTitle != null) unitUpgradeTitle.text = selectedUnit == null ? "Unit" : selectedUnit.name.Replace("(Clone)", "");
+        if (unitUpgradeTitle != null) unitUpgradeTitle.text = TowerInfo.DisplayName(selectedUnit);
+        UpdateUnitStats();
         TurretUpgrade u = SelectedUpgrade;
         if (unitUpgradeStatus != null) unitUpgradeStatus.text = u == null ? "No upgrades for this unit yet." :
             $"{u.path} | {u.TotalLevels}/4 upgrades\n{message}";
@@ -159,9 +174,28 @@ public partial class LevelPlay : MonoBehaviour
             scrapReturnText.enableAutoSizing = true;
             scrapReturnText.fontSizeMin = 10;
             scrapReturnText.fontSizeMax = 20;
-            scrapReturnText.text = u == null ? "Scrap | Return: 0" : $"Scrap | Return\n{u.WoodRefund} Wood  {u.BrickRefund} Brick  {u.SteelRefund} Steel";
+            string refund = "";
+            if (u != null)
+            {
+                if (u.WoodRefund > 0) refund += $"{u.WoodRefund} Wood ";
+                if (u.BrickRefund > 0) refund += $"{u.BrickRefund} Brick ";
+                if (u.SteelRefund > 0) refund += $"{u.SteelRefund} Steel ";
+            }
+            scrapReturnText.text = "Scrap | Return\n" + (refund.Length == 0 ? "None" : refund.TrimEnd());
         }
         if (hoveredUpgrade >= 0) UpdateUpgradeDescription();
+    }
+    private void UpdateUnitStats()
+    {
+        if (unitStatsText != null) unitStatsText.text = TowerInfo.Stats(selectedUnit, true);
+    }
+    private void TickUnitStats()
+    {
+        if (selectedUnit != null && Time.unscaledTime >= nextStatsRefresh)
+        {
+            nextStatsRefresh = Time.unscaledTime + .25f;
+            UpdateUnitStats();
+        }
     }
     private static void SetUpgradeLabel(TMP_Text label, string name, int level, TurretUpgrade u)
     {

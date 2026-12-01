@@ -15,6 +15,6 @@ public class PlacementCostDisplay : MonoBehaviour
         costLabel.enableAutoSizing = true;
         costLabel.fontSizeMin = 10;
         costLabel.fontSizeMax = 20;
-        costLabel.text = cost > 0 ? $"Buy | {cost} Wood" : "Buy | Free";
+        costLabel.text = cost > 0 ? $"Buy | {cost}" : "Buy | Free";
     }
 }

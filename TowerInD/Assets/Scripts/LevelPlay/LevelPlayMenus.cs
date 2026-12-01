@@ -24,6 +24,7 @@ public partial class LevelPlay : MonoBehaviour
         if (gameOverOverlay != null) gameOverOverlay.SetActive(false);
         if (unitUpgradeMenu != null) unitUpgradeMenu.SetActive(false);
         if (upgradeDescriptionPanel != null) upgradeDescriptionPanel.SetActive(false);
+        if (unitPreviewPanel != null) unitPreviewPanel.SetActive(false);
         if (healthToggleLabel != null)
             healthToggleLabel.text = showEnemyHealth ? "Enemy HP: ON" : "Enemy HP: OFF";
         if (settingsOverlay == null || gameOverOverlay == null)

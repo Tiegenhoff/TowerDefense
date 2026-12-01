@@ -54,6 +54,7 @@ public partial class LevelPlay : MonoBehaviour
         if (unitPlacement == null)
             unitPlacement = new bool[groundMap.GetLength(0), groundMap.GetLength(1)];
         CloseUnitMenu();
+        CloseUnitPreview();
         placingTurrets = true;
         activeTurretPrefab = turretPrefab;
         SetPlacementHighlight(clicked);

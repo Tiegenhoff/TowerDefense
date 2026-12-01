@@ -22,6 +22,25 @@ public class BufferTurret : MonoBehaviour
     }
     public float CurrentRange => EffectiveRange();
     public bool Covers(Vector3 position) => isActiveAndEnabled && Vector2.Distance(transform.position, position) <= EffectiveRange();
+    // The general portion is independent of the target's material and can be shown in the HUD.
+    public static float GeneralDamageMultiplier(Transform source)
+    {
+        if (source == null) return 1f;
+        float mult = 1f;
+        foreach (BufferTurret b in FindObjectsByType<BufferTurret>(FindObjectsSortMode.None))
+        {
+            if (b.transform == source || !b.Covers(source.position)) continue;
+            TurretUpgrade u = b.GetComponent<TurretUpgrade>();
+            float bonus = b.baseDamageBonus;
+            if (u != null && u.path != UpgradePath.None)
+            {
+                float per = u.path == UpgradePath.Wood ? .06f : u.path == UpgradePath.Brick ? .08f : .1f;
+                bonus += per * u.secondLevel;
+            }
+            mult *= 1f + bonus;
+        }
+        return mult;
+    }
     public static float AttackDamageMultiplier(Transform source, EnemyModifiers enemy)
     {
         if (source == null) return 1f;

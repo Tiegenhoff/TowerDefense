@@ -19,9 +19,11 @@ public partial class LevelPlay : MonoBehaviour
     public float shakeDuration = 0.3f;
     public float shakeStrength = 8f;
 
-    [Serializable] private class MaterialEntry { public string id; public int amount; }
-    [Serializable] private class MaterialSave { public List<MaterialEntry> entries = new List<MaterialEntry>(); }
-    private MaterialSave materials = new MaterialSave();
+    [Header("Level Materials (editable during Play mode)")]
+    [Min(0)] public int wood = 5;
+    [Min(0)] public int brick;
+    [Min(0)] public int steel;
+    private int shownWood = -1, shownBrick = -1, shownSteel = -1;
     private Coroutine shakeRoutine;
     private Vector2 shakeOrigin;
     private bool shaking;
@@ -48,9 +50,8 @@ public partial class LevelPlay : MonoBehaviour
     private void InitializeLevelResources()
     {
         lives = Mathf.Max(0, startingLives);
-        materials = new MaterialSave();
+        wood = Mathf.Max(0, wood); brick = Mathf.Max(0, brick); steel = Mathf.Max(0, steel);
         SetupMaterialCounters();
-        if (startingWood > 0) AddMaterial("Wood", startingWood);
         RefreshResourceUI();
         CreateLevelMenus();
         if (lives <= 0) ShowGameOver();
@@ -58,16 +59,18 @@ public partial class LevelPlay : MonoBehaviour
 
     public int GetMaterialAmount(string id)
     {
-        MaterialEntry entry = materials.entries.Find(item => item.id == id);
-        return entry == null ? 0 : entry.amount;
+        if (string.Equals(id, "Wood", StringComparison.OrdinalIgnoreCase)) return Mathf.Max(0, wood);
+        if (string.Equals(id, "Brick", StringComparison.OrdinalIgnoreCase)) return Mathf.Max(0, brick);
+        if (string.Equals(id, "Steel", StringComparison.OrdinalIgnoreCase)) return Mathf.Max(0, steel);
+        return 0;
     }
-
     public void AddMaterial(string id, int amount)
     {
-        if (string.IsNullOrWhiteSpace(id) || amount <= 0) return;
-        MaterialEntry entry = materials.entries.Find(item => item.id == id);
-        if (entry == null) { entry = new MaterialEntry { id = id }; materials.entries.Add(entry); }
-        entry.amount += amount;
+        if (amount <= 0) return;
+        if (string.Equals(id, "Wood", StringComparison.OrdinalIgnoreCase)) wood += amount;
+        else if (string.Equals(id, "Brick", StringComparison.OrdinalIgnoreCase)) brick += amount;
+        else if (string.Equals(id, "Steel", StringComparison.OrdinalIgnoreCase)) steel += amount;
+        else { Debug.LogWarning("Unknown material: " + id, this); return; }
         RefreshResourceUI();
     }
 
@@ -92,6 +95,7 @@ public partial class LevelPlay : MonoBehaviour
         UpdateMaterialCounter(woodCounter, woodCountText, GetMaterialAmount("Wood"));
         UpdateMaterialCounter(brickCounter, brickCountText, GetMaterialAmount("Brick"));
         UpdateMaterialCounter(steelCounter, steelCountText, GetMaterialAmount("Steel"));
+        shownWood = wood; shownBrick = brick; shownSteel = steel;
     }
 
     private void SetupMaterialCounters()
@@ -128,9 +132,11 @@ public partial class LevelPlay : MonoBehaviour
     public bool TrySpendMaterial(string id, int amount)
     {
         if (amount <= 0) return true;
-        MaterialEntry entry = materials.entries.Find(item => item.id == id);
-        if (entry == null || entry.amount < amount) return false;
-        entry.amount -= amount;
+        if (GetMaterialAmount(id) < amount) return false;
+        if (string.Equals(id, "Wood", StringComparison.OrdinalIgnoreCase)) wood -= amount;
+        else if (string.Equals(id, "Brick", StringComparison.OrdinalIgnoreCase)) brick -= amount;
+        else if (string.Equals(id, "Steel", StringComparison.OrdinalIgnoreCase)) steel -= amount;
+        else return false;
         RefreshResourceUI();
         return true;
     }
@@ -157,7 +163,13 @@ public partial class LevelPlay : MonoBehaviour
 
     private void Update()
     {
+        if (wood != shownWood || brick != shownBrick || steel != shownSteel)
+        {
+            wood = Mathf.Max(0, wood); brick = Mathf.Max(0, brick); steel = Mathf.Max(0, steel);
+            RefreshResourceUI();
+        }
         UpdateSelectedRadius();
+        TickUnitStats();
         if (placingTurrets || mainCamera == null || groundTilemap == null) return;
         Vector2 position;
         int pointerId = -1;
