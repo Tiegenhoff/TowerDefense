@@ -85,8 +85,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 9768c74f9ee0038489f0d23ab8ec2075, type: 3}
-  m_Color: {r: 0.07035947, g: 1, b: 0, a: 1}
+  m_Sprite: {fileID: 5432482505927222804, guid: fd80f197553a1234b882d8af1cc7af65, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -147,7 +147,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 1}
+    oldSize: {x: 1.02, y: 1.66}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -169,6 +169,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyModifiers
   enemyType: UltraStrongEnemy
   materialType: 2
+  suppressBonusKillRewards: 0
   enemyWeaknesses: []
   enemyStrengths: []
   enemyHealth: 32
