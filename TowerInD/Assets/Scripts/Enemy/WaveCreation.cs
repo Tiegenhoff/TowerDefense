@@ -8,9 +8,12 @@ public class WaveCreation : MonoBehaviour
     public List<GameObject> enemyCatalog = new List<GameObject>();
     [System.NonSerialized] public List<Waves> enemyWave; // P.S. waves is in Routes Script
 
+    public bool FinishedSpawning { get; private set; }
+
     // setup call
     public void EnemySpawn(List<Waves> eWaves, float spawnRate, List<Routes> tracks, float breakTime)
     {
+        FinishedSpawning = false;
         enemyWave = eWaves;
         if (enemyWave == null || tracks == null || tracks.Count == 0)
         {
@@ -52,8 +55,10 @@ public class WaveCreation : MonoBehaviour
                 waveIndex++;
                 continue;
             }
-            foreach (GameObject enemy in enemyWave[waveIndex].enemies)
+            List<GameObject> enemies = enemyWave[waveIndex].enemies;
+            for (int enemyIndex = 0; enemyIndex < enemies.Count; enemyIndex++)
             {
+                GameObject enemy = enemies[enemyIndex];
                 if (enemy == null)
                 {
                     Debug.LogWarning("Skipping an unresolved enemy in wave " + (waveIndex + 1), this);
@@ -66,14 +71,16 @@ public class WaveCreation : MonoBehaviour
                 int pathIndex = Random.Range(0, tracks.Count);
                 enemyPath.BeginPassage(tracks[pathIndex].path);
 
-                yield return new WaitForSeconds(spawnRate);
+                if (enemyIndex + 1 < enemies.Count || waveIndex + 1 < enemyWave.Count)
+                    yield return new WaitForSeconds(spawnRate);
             }
 
             waveIndex++;
-            yield return new WaitForSeconds(breakTime);
+            if (waveIndex < enemyWave.Count)
+                yield return new WaitForSeconds(breakTime);
         }
 
-        yield return null;
+        FinishedSpawning = true;
     }
 
 }

@@ -41,22 +41,26 @@ public partial class LevelPlay : MonoBehaviour
     // for checking if a turret is already there
     private bool[,] unitPlacement;
 
-    public void StartPlaceTurrets(GameObject turretPrefab)
+    public void StartPlaceTurrets(GameObject turretPrefab, GameObject placementInd)
     {
         if (groundMap == null || turretPrefab == null) return;
         Button clicked = EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null
             ? EventSystem.current.currentSelectedGameObject.GetComponentInParent<Button>() : null;
         bool cancel = placingTurrets && activeTurretPrefab == turretPrefab && (clicked == null || clicked == placementButton);
+        
         StopUnitPlacement();
+        
         if (cancel) return;
         if (unitPlacement == null)
             unitPlacement = new bool[groundMap.GetLength(0), groundMap.GetLength(1)];
+        
         CloseUnitMenu();
         CloseUnitPreview();
         placingTurrets = true;
         activeTurretPrefab = turretPrefab;
         SetPlacementHighlight(clicked);
         placementRoutine = StartCoroutine(PlaceTurrets(turretPrefab));
+        placementInd.SetActive(true);
     }
 
     private IEnumerator PlaceTurrets(GameObject turretPrefab)

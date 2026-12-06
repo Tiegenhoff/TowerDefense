@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Events;
 
 public partial class LevelPlay : MonoBehaviour
 {
@@ -9,19 +10,38 @@ public partial class LevelPlay : MonoBehaviour
     [Header("WaveCreationScript")]
     public WaveCreation wc;
 
+    [Header("Level Completion")]
+    [SerializeField] private UnityEvent onLevelCompleted = new UnityEvent();
+
+    [Header("WinGame")]
+    public GameObject winGUI;
+
+    public UnityEvent OnLevelCompleted => onLevelCompleted;
+    public bool IsLevelComplete { get; private set; }
+
     private IEnumerator StartWaves()
     {
-        // wait for unit placement
-        while (!startedPlacement)
-        {
-
+        while (!startedPlacement && !gameOver)
             yield return null;
-        }
 
-        // actually start the waves
+        if (gameOver)
+            yield break;
+
         wc.EnemySpawn(waveSave, spawnTime, tracksSave, breakTime);
 
-        yield return null;
+        // All enemies use Pathing, including swarmers summoned by Barracks.
+        while (!gameOver && (!wc.FinishedSpawning || FindAnyObjectByType<Pathing>() != null))
+            yield return null;
+
+        if (gameOver || IsLevelComplete)
+            yield break;
+
+        IsLevelComplete = true;
+        onLevelCompleted.Invoke();
     }
 
+    public void LevelVictory()
+    {
+        winGUI.SetActive(true);
+    }
 }

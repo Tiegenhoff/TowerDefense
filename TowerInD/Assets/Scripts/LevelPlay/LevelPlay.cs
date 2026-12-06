@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
@@ -25,6 +24,10 @@ public partial class LevelPlay : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        // A completion action can leave the previous scene paused.
+        if (Time.timeScale == 0f)
+            Time.timeScale = 1f;
+
         InitializeLevelResources();
         // load the save data first
         LevelData save = Load(LevelDirectory.fileName);
@@ -38,26 +41,20 @@ public partial class LevelPlay : MonoBehaviour
         // unravel the data
         TranslateData(save);
 
-        // generate level (calls the next step at the end)
-        StartCoroutine(PlaceTiles());
+        PlaceTiles();
+        StartCoroutine(StartWaves());
     }
 
-    private IEnumerator PlaceTiles()
+    private void PlaceTiles()
     {
         for (int x = 0; x < groundMap.GetLength(0); x++)
         {
             for (int y = 0; y < groundMap.GetLength(1); y++)
             {
                 groundTilemap.SetTile(new Vector3Int(x, y, 0), tiles[groundMap[x, y].type]);
-
-                yield return new WaitForSeconds(0.002f);
             }
         }
-
-        // once done start play
-        StartCoroutine(StartWaves());
     }
-
 
     private void TranslateData(LevelData save)
     {
