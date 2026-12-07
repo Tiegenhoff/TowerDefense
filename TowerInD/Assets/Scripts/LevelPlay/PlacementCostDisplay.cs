@@ -6,6 +6,8 @@ public class PlacementCostDisplay : MonoBehaviour
 {
     public GameObject unitPrefab;
     public TMP_Text costLabel;
+    [SerializeField] private float minFontSize = 10f;
+    [SerializeField] private float maxFontSize = 20f;
     private void OnEnable() { Refresh(); }
     public void Refresh()
     {
@@ -13,8 +15,8 @@ public class PlacementCostDisplay : MonoBehaviour
         TurretUpgrade unit = unitPrefab.GetComponent<TurretUpgrade>();
         int cost = unit != null ? Mathf.Max(0, unit.placementWoodCost) : 0;
         costLabel.enableAutoSizing = true;
-        costLabel.fontSizeMin = 10;
-        costLabel.fontSizeMax = 20;
+        costLabel.fontSizeMin = minFontSize;
+        costLabel.fontSizeMax = maxFontSize;
         costLabel.text = cost > 0 ? $"Buy | {cost}" : "Buy | Free";
     }
 }

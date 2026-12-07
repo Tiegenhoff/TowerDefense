@@ -16,13 +16,22 @@ public partial class LevelPlay : MonoBehaviour
     private GameObject activeTurretPrefab;
     private Button placementButton;
     private Outline placementOutline;
+    private GameObject placementIndicator;
     private Coroutine placementRoutine;
 
-    private void SetPlacementHighlight(Button button)
+    private void SetPlacementHighlight(Button button, GameObject indicator = null)
     {
         if (placementOutline != null) Destroy(placementOutline);
         placementOutline = null;
+        if (placementIndicator != null) placementIndicator.SetActive(false);
+        placementIndicator = indicator;
         placementButton = button;
+        if (placementIndicator != null)
+        {
+            placementIndicator.SetActive(true);
+            return;
+        }
+
         if (button == null || button.targetGraphic == null) return;
         placementOutline = button.targetGraphic.gameObject.AddComponent<Outline>();
         placementOutline.effectColor = new Color(1f, 0.85f, 0.05f, 1f);
@@ -41,12 +50,18 @@ public partial class LevelPlay : MonoBehaviour
     // for checking if a turret is already there
     private bool[,] unitPlacement;
 
-    public void StartPlaceTurrets(GameObject turretPrefab, GameObject placementInd)
+    public void StartPlaceTurrets(GameObject turretPrefab)
     {
-        if (groundMap == null || turretPrefab == null) return;
+        StartPlaceTurrets(turretPrefab, null);
+    }
+
+    public void StartPlaceTurrets(GameObject turretPrefab, GameObject indicator)
+    {
+        if (gameOver || groundMap == null || turretPrefab == null) return;
         Button clicked = EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null
             ? EventSystem.current.currentSelectedGameObject.GetComponentInParent<Button>() : null;
-        bool cancel = placingTurrets && activeTurretPrefab == turretPrefab && (clicked == null || clicked == placementButton);
+        bool sameCard = indicator != null ? indicator == placementIndicator : clicked == null || clicked == placementButton;
+        bool cancel = placingTurrets && activeTurretPrefab == turretPrefab && sameCard;
         
         StopUnitPlacement();
         
@@ -58,9 +73,8 @@ public partial class LevelPlay : MonoBehaviour
         CloseUnitPreview();
         placingTurrets = true;
         activeTurretPrefab = turretPrefab;
-        SetPlacementHighlight(clicked);
+        SetPlacementHighlight(clicked, indicator);
         placementRoutine = StartCoroutine(PlaceTurrets(turretPrefab));
-        placementInd.SetActive(true);
     }
 
     private IEnumerator PlaceTurrets(GameObject turretPrefab)
@@ -123,10 +137,8 @@ public partial class LevelPlay : MonoBehaviour
 
                 // endplacement
                 startedPlacement = true; // calls to start the waves
-                placingTurrets = false;
-                activeTurretPrefab = null;
                 placementRoutine = null;
-                SetPlacementHighlight(null);
+                StopUnitPlacement();
             }
 
             yield return null;

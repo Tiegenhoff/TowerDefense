@@ -14,6 +14,7 @@ public partial class LevelPlay : MonoBehaviour
     public float lives { get; private set; }
     public TMP_Text livesText;
     public TMP_Text materialTotalText;
+    [SerializeField] private GameObject materialCounterRow;
     [Tooltip("UI object to shake when a life is lost.")]
     public RectTransform healthShakeTarget;
     public float shakeDuration = 0.3f;
@@ -35,7 +36,6 @@ public partial class LevelPlay : MonoBehaviour
     public Sprite steelMaterialSprite;
     private GameObject woodCounter, brickCounter, steelCounter;
     private TMP_Text woodCountText, brickCountText, steelCountText;
-    private Image brickIcon, steelIcon;
     [Header("Enemy Health Display")]
     public bool showEnemyHealth;
     [SerializeField] private TMP_Text healthToggleLabel;
@@ -101,7 +101,8 @@ public partial class LevelPlay : MonoBehaviour
     private void SetupMaterialCounters()
     {
         if (materialTotalText == null) return;
-        woodCounter = materialTotalText.transform.parent.gameObject;
+        // The new HUD nests the amount inside the front panel of the grid row.
+        woodCounter = materialCounterRow != null ? materialCounterRow : materialTotalText.transform.parent.gameObject;
         woodCountText = materialTotalText;
         Transform parent = woodCounter.transform.parent;
         brickCounter = Instantiate(woodCounter, parent);
@@ -111,16 +112,18 @@ public partial class LevelPlay : MonoBehaviour
         woodCounter.name = "Wood Counter";
         brickCountText = brickCounter.GetComponentInChildren<TMP_Text>(true);
         steelCountText = steelCounter.GetComponentInChildren<TMP_Text>(true);
-        Transform brickImage = brickCounter.transform.Find("MatImg");
-        Transform steelImage = steelCounter.transform.Find("MatImg");
-        if (brickImage != null) brickIcon = brickImage.GetComponent<Image>();
-        if (steelImage != null) steelIcon = steelImage.GetComponent<Image>();
-        if (brickIcon != null && brickMaterialSprite != null) brickIcon.sprite = brickMaterialSprite;
-        if (steelIcon != null)
-        {
-            if (steelMaterialSprite != null) steelIcon.sprite = steelMaterialSprite;
-            else { steelIcon.sprite = brickMaterialSprite; steelIcon.color = Color.gray; }
-        }
+        SetMaterialCounterIcon(brickCountText, brickMaterialSprite, Color.white);
+        SetMaterialCounterIcon(steelCountText, steelMaterialSprite != null ? steelMaterialSprite : brickMaterialSprite,
+            steelMaterialSprite != null ? Color.white : Color.gray);
+    }
+
+    private void SetMaterialCounterIcon(TMP_Text label, Sprite sprite, Color tint)
+    {
+        if (label == null) return;
+        Transform icon = label.transform.parent.Find("MatImg");
+        if (icon == null || !icon.TryGetComponent(out Image image)) return;
+        if (sprite != null) image.sprite = sprite;
+        image.color = tint;
     }
 
     private void UpdateMaterialCounter(GameObject counter, TMP_Text label, int amount)

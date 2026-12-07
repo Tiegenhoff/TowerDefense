@@ -1,12 +1,13 @@
 using System.Collections;
-using System.Timers;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
-public class ButtonSelection : MonoBehaviour
+public class ButtonSelection : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     public TextMeshProUGUI buttonIndicatorText;
     public TextMeshProUGUI buttonText;
+    [SerializeField] private bool handlePointerHover;
     private Coroutine hcor;
     
     private Vector2 defPos;
@@ -19,12 +20,23 @@ public class ButtonSelection : MonoBehaviour
     private void Awake()
     {
         rect = (RectTransform)transform;
-        defPos = rect.anchoredPosition;
     }
 
 
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (handlePointerHover) Entering();
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        if (handlePointerHover) Exiting();
+    }
+
     public void Entering()
     {
+        if (hcor != null) return;
+        defPos = rect.anchoredPosition;
         buttonIndicatorText.text = "!";
         buttonIndicatorText.color = Color.yellow;
 
@@ -36,21 +48,22 @@ public class ButtonSelection : MonoBehaviour
     
     public void Exiting()
     {
+        if (hcor == null) return;
         buttonIndicatorText.text = "?";
         buttonIndicatorText.color = Color.white;
 
         StopCoroutine(hcor);
+        hcor = null;
         gameObject.transform.localScale = defScale;
-        //gameObject.transform.localPosition = defPos;
         rect.anchoredPosition = defPos;
 
         buttonText.color = Color.white;
     }
 
-    /*private void Start()
+    private void OnDisable()
     {
-        defPos = gameObject.transform.localPosition;
-    }*/
+        Exiting();
+    }
 
     private IEnumerator Hovering()
     {
@@ -60,7 +73,6 @@ public class ButtonSelection : MonoBehaviour
             rect.anchoredPosition = defPos + Vector2.up * (Mathf.Sin(elapsed * 2f) * 5f);
 
             elapsed += Time.deltaTime;
-            //gameObject.transform.localPosition = new Vector3(defPos.x, defPos.y + Mathf.Sin(Time.time * 2f) * 5f, defPos.z);
             yield return null;
         }
     }
