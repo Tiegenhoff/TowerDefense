@@ -7,8 +7,8 @@ public partial class LevelPlay : MonoBehaviour
     [Header("Settings Menu")]
     [SerializeField] private GameObject settingsOverlay;
     [SerializeField] private GameObject gameOverOverlay;
-    [Tooltip("MainHub must be included in Build Settings / Build Profiles.")]
     public string mainHubScene = "MainHub";
+    
     [Header("Manual Pause")]
     public TMP_Text pauseButtonText;
     private bool manualPause;
@@ -16,6 +16,28 @@ public partial class LevelPlay : MonoBehaviour
     private bool gameOver;
     private bool ownsPause;
     private float timeBeforePause = 1f;
+
+    [Header("UnitContentMenu")]
+    public GameObject unitContent;
+
+    private void EnableUnits()
+    {
+        // if nothing is selected, keep all enabled
+        if (LevelDirectory.selected == null || LevelDirectory.selected.Count == 0) return;
+
+        // otherwise, disable all units not in the selected list
+        for (int i = unitContent.transform.childCount - 1; i >= 0; i--)
+        {
+            foreach (int ints in LevelDirectory.selected)
+            {
+                if (ints == i) 
+                { 
+                    unitContent.transform.GetChild(i).gameObject.SetActive(false); 
+                    break; 
+                }
+            }
+        }
+    }
 
     private void CreateLevelMenus()
     {

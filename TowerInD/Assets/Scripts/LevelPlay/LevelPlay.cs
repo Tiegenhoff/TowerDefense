@@ -43,6 +43,9 @@ public partial class LevelPlay : MonoBehaviour
 
         PlaceTiles();
         StartCoroutine(StartWaves());
+
+        //select proper units
+        EnableUnits();
     }
 
     private void PlaceTiles()

@@ -46,6 +46,7 @@ public class EditorButton : MonoBehaviour
     private void PlayLevel(string fileName)
     {
         LevelDirectory.fileName = fileName;
+        LevelDirectory.selected = null; // reset selected units for the level
 
         SceneManager.LoadScene("PlayGame");
     }

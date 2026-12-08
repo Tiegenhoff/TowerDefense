@@ -15,15 +15,14 @@ public partial class LevelPlay : MonoBehaviour
     public TMP_Text livesText;
     public TMP_Text materialTotalText;
     [SerializeField] private GameObject materialCounterRow;
-    [Tooltip("UI object to shake when a life is lost.")]
     public RectTransform healthShakeTarget;
     public float shakeDuration = 0.3f;
     public float shakeStrength = 8f;
 
     [Header("Level Materials (editable during Play mode)")]
-    [Min(0)] public int wood = 5;
-    [Min(0)] public int brick;
-    [Min(0)] public int steel;
+    [Min(0)] public int wood = (LevelDirectory.startingWood != 0) ? LevelDirectory.startingWood : 5;
+    [Min(0)] public int brick = (LevelDirectory.startingBrick != 0) ? LevelDirectory.startingBrick : 0;
+    [Min(0)] public int steel = (LevelDirectory.startingSteel != 0) ? LevelDirectory.startingSteel : 0;
     private int shownWood = -1, shownBrick = -1, shownSteel = -1;
     private Coroutine shakeRoutine;
     private Vector2 shakeOrigin;
@@ -31,11 +30,13 @@ public partial class LevelPlay : MonoBehaviour
     private readonly Dictionary<Vector3Int, GameObject> placedUnits = new Dictionary<Vector3Int, GameObject>();
     private GameObject selectedRadius;
     private GameObject selectedUnit;
+    
     [Header("Material Counters")]
     public Sprite brickMaterialSprite;
     public Sprite steelMaterialSprite;
     private GameObject woodCounter, brickCounter, steelCounter;
     private TMP_Text woodCountText, brickCountText, steelCountText;
+    
     [Header("Enemy Health Display")]
     public bool showEnemyHealth;
     [SerializeField] private TMP_Text healthToggleLabel;
