@@ -18,8 +18,7 @@ public partial class LevelC : MonoBehaviour
     public GameObject wavePrefab;
     public GameObject waveEnemyPrefab;
     public GameObject amtInput;         // the input field for amount
-    public GameObject spawnInput;       // for spawnrate
-    public GameObject waveInput;        // for waverate
+    public GameObject waveInput;        // time between waves
     [Header("WaveUIDirectory")]
     public GameObject waveListParent;
 
@@ -37,21 +36,25 @@ public partial class LevelC : MonoBehaviour
     private GameObject currentSaveButton;
 
     // spawning
-    private float spawnT;
     private float breakT;
+
+    [Header("Starting Resources")]
+    [SerializeField] private TMP_InputField startingLivesInput;
+    private int startingLives;
+    [SerializeField] private TMP_InputField startingWoodInput;
+    [SerializeField] private TMP_InputField startingBrickInput;
+    [SerializeField] private TMP_InputField startingSteelInput;
+    [SerializeField] private TMP_Text waveSetupStatus;
+    private StartingMaterials startingMaterials;
 
     // setup
     public void SetupWaveControl()
     {
         waveListsUI = new List<GameObject>();
-        waveListsUI.Add(Instantiate(wavePrefab, waveListParent.transform));
-
-        // setup list
         waveList = new List<Waves>();
-        waveList.Add(new Waves());
-        waveList[0].enemies = new List<GameObject>();
+        AddWave();
 
-        // start
+        waveSetupStatus.text = "";
         waveUI.SetActive(true);
 
         // setup save button
@@ -141,10 +144,14 @@ public partial class LevelC : MonoBehaviour
     // add a wave
     public void AddWave()
     {
-        waveListsUI.Add(Instantiate(wavePrefab, waveListParent.transform));
-
-        waveList.Add(new Waves());
-        waveList[waveList.Count - 1].enemies = new List<GameObject>();
+        GameObject row = Instantiate(wavePrefab, waveListParent.transform);
+        waveListsUI.Add(row);
+        waveList.Add(new Waves
+        {
+            enemies = new List<GameObject>(),
+            spawnInterval = Waves.DefaultSpawnInterval
+        });
+        row.transform.Find("WaveTitle").GetComponent<TMP_Text>().text = $"Wave {waveList.Count}";
     }
 
     // remove a wave
@@ -177,26 +184,52 @@ public partial class LevelC : MonoBehaviour
         return amount;
     }
 
-    // confirm the wave list and hide (For now actually call a save and save to json because we have no selectable units)
     public void ConfirmWaveSelection()
     {
-        spawnT = GetInputF(spawnInput);
         breakT = GetInputF(waveInput);
-
-        Debug.Log($"SpawnRate: {spawnT} \nWaveRate: {breakT}");
-
-        if (spawnT <= 0 || breakT <= 0)
+        if (!Waves.IsValidInterval(breakT))
+        {
+            waveSetupStatus.text = "Enter a positive time between waves.";
             return;
+        }
+
+        for (int i = 0; i < waveList.Count; i++)
+        {
+            GameObject input = waveListsUI[i].transform.Find("SpawnInterval").gameObject;
+            float interval = GetInputF(input);
+            if (!Waves.IsValidInterval(interval))
+            {
+                waveSetupStatus.text = $"Enter a positive spawn interval for Wave {i + 1}.";
+                return;
+            }
+
+            waveList[i].spawnInterval = interval;
+        }
+
+        if (!int.TryParse(startingWoodInput.text, out int wood) || wood < 0 ||
+            !int.TryParse(startingBrickInput.text, out int brick) || brick < 0 ||
+            !int.TryParse(startingSteelInput.text, out int steel) || steel < 0)
+        {
+            waveSetupStatus.text = "Enter a whole number of 0 or more for each material.";
+            return;
+        }
+
+        if (!int.TryParse(startingLivesInput.text, out int lives) || lives < 0)
+        {
+            waveSetupStatus.text = "Enter a whole number of 0 or more for starting lives.";
+            return;
+        }
+
+        startingLives = lives;
+        startingMaterials = new StartingMaterials { wood = wood, brick = brick, steel = steel };
+        if (!SaveToJSON())
+        {
+            waveSetupStatus.text = "Could not save the level. Check the path and try again.";
+            return;
+        }
 
         waveUI.SetActive(false);
         Destroy(currentSaveButton);
-
-        // temp save here
-        SaveToJSON(null);
-
-        // show test wave
-        wc.EnemySpawn(waveList, spawnT, tracks, breakT);
+        wc.EnemySpawn(waveList, Waves.DefaultSpawnInterval, tracks, breakT);
     }
-
-
 }

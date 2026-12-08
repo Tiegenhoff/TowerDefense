@@ -7,12 +7,12 @@ using UnityEngine;
 public partial class LevelC : MonoBehaviour
 {
     // keep the old JSON field names so gameplay can still read LevelData
-    public void SaveToJSON(string saveName)
+    private bool SaveToJSON()
     {
         if (!GenerateNodeRoutes())
         {
             Debug.LogWarning("Finish the paths before saving. " + pathMessage);
-            return;
+            return false;
         }
 
         MapSave newMSAVE = new MapSave();
@@ -48,10 +48,13 @@ public partial class LevelC : MonoBehaviour
         }
         NodePathLevelSave levelData = new NodePathLevelSave
         {
+            levelName = levelName,
+            startingLives = startingLives,
+            startingMaterials = startingMaterials,
             mSave = newMSAVE,
             tracksSave = tracks,
             waveSave = waveList,
-            spawnTime = spawnT,
+            spawnTime = Waves.DefaultSpawnInterval,
             breakTime = breakT,
             size = new Vector2Int(sizeM, heightSize),
             nodePathVersion = 1,
@@ -59,9 +62,43 @@ public partial class LevelC : MonoBehaviour
             pathGround = new List<NodePathGround>(pathGround)
         };
 
-        saveName = CleanFileName(saveName) + ".json";
+        string baseName = CleanFileName(levelName);
         string json = JsonUtility.ToJson(levelData, false);
-        File.WriteAllText(Path.Combine(Application.persistentDataPath, saveName), json);
+        string path = Path.Combine(Application.persistentDataPath, baseName + ".json");
+        for (int suffix = 2; File.Exists(path); suffix++)
+            path = Path.Combine(Application.persistentDataPath, $"{baseName} ({suffix}).json");
+
+        string pendingPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllText(pendingPath, json);
+            File.Move(pendingPath, path);
+            return true;
+        }
+        catch (IOException exception)
+        {
+            Debug.LogWarning($"Could not save '{levelName}': {exception.Message}");
+        }
+        catch (UnauthorizedAccessException exception)
+        {
+            Debug.LogWarning($"Could not save '{levelName}': {exception.Message}");
+        }
+        finally
+        {
+            try
+            {
+                File.Delete(pendingPath);
+            }
+            catch (IOException exception)
+            {
+                Debug.LogWarning($"Could not remove the temporary save: {exception.Message}");
+            }
+            catch (UnauthorizedAccessException exception)
+            {
+                Debug.LogWarning($"Could not remove the temporary save: {exception.Message}");
+            }
+        }
+        return false;
     }
 
     // call AFTER your loader has created groundMap and restored the saved terrain
@@ -152,32 +189,25 @@ public partial class LevelC : MonoBehaviour
         return true;
     }
 
-    private string CleanFileName(string input)
+    private static string CleanFileName(string input)
     {
-        string cleanedName = input;
-        if (!string.IsNullOrEmpty(cleanedName))
-        {
-            char[] invalidChars = Path.GetInvalidFileNameChars();
-            cleanedName = new string(input.Where(c => !invalidChars.Contains(c)).ToArray());
-            cleanedName = cleanedName.Trim();
-        }
-        if (string.IsNullOrEmpty(cleanedName))
-            cleanedName = "LevelSave" + DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
-        return cleanedName;
+        const string invalid = "<>:\"/\\|?*";
+        string cleaned = new string(input.Where(character =>
+            !char.IsControl(character) && !invalid.Contains(character)).ToArray()).Trim(' ', '.');
+
+        string stem = cleaned.Split('.')[0].TrimEnd().ToUpperInvariant();
+        if (stem == "CON" || stem == "PRN" || stem == "AUX" || stem == "NUL" ||
+            (stem.Length == 4 && (stem.StartsWith("COM") || stem.StartsWith("LPT")) &&
+             "123456789¹²³".Contains(stem[3])))
+            cleaned = "_" + cleaned;
+
+        return cleaned;
     }
 }
 
-// extra editor fields live alongside your existing gameplay fields
-// no changes to your project's existing LevelData definition are needed
 [Serializable]
-public class NodePathLevelSave
+public class NodePathLevelSave : LevelData
 {
-    public MapSave mSave;
-    public List<Routes> tracksSave;
-    public List<Waves> waveSave;
-    public float spawnTime;
-    public float breakTime;
-    public Vector2Int size;
     public int nodePathVersion;
     public NodePathGraph nodePaths;
     public List<NodePathGround> pathGround;

@@ -22,20 +22,13 @@ public partial class LevelPlay : MonoBehaviour
 
     private void EnableUnits()
     {
-        // if nothing is selected, keep all enabled
-        if (LevelDirectory.selected == null || LevelDirectory.selected.Count == 0) return;
+        if (LevelDirectory.ExcludedUnits == null)
+            return;
 
-        // otherwise, disable all units not in the selected list
-        for (int i = unitContent.transform.childCount - 1; i >= 0; i--)
+        foreach (TurretShopCard card in unitContent.GetComponentsInChildren<TurretShopCard>(true))
         {
-            foreach (int ints in LevelDirectory.selected)
-            {
-                if (ints == i) 
-                { 
-                    unitContent.transform.GetChild(i).gameObject.SetActive(false); 
-                    break; 
-                }
-            }
+            if (LevelDirectory.ExcludedUnits.Contains(card.UnitPrefab))
+                card.gameObject.SetActive(false);
         }
     }
 
@@ -50,7 +43,7 @@ public partial class LevelPlay : MonoBehaviour
         if (healthToggleLabel != null)
             healthToggleLabel.text = showEnemyHealth ? "Enemy HP: ON" : "Enemy HP: OFF";
         if (settingsOverlay == null || gameOverOverlay == null)
-            Debug.LogWarning("Assign Settings Overlay and Game Over Overlay on LevelPlay.", this);
+            Debug.LogWarning("Assign Settings, Overlay not problem", this);
     }
 
     public void OpenSettings()

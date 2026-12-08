@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -28,6 +29,8 @@ public partial class LevelC : MonoBehaviour
     [Header("Selection")]
     public GameObject selectionUI;
     public GameObject sizeInput;
+    [SerializeField] private TMP_Text selectionPrompt;
+    private string levelName;
 
     void Start()
     {
@@ -48,20 +51,24 @@ public partial class LevelC : MonoBehaviour
     }
 
 
-    // wait for Size Selection
+    // Ask for a name before showing the map size prompt.
     public IEnumerator SelectionLoop()
     {
+        levelName = null;
+        sizeM = 0;
+        pickingSetup = true;
+
+        TMP_InputField input = sizeInput.GetComponent<TMP_InputField>();
+        input.contentType = TMP_InputField.ContentType.Standard;
+        input.characterLimit = 64;
+        input.textComponent.richText = false;
+        input.SetTextWithoutNotify("");
+        selectionPrompt.text = "Level Name";
+        ((TMP_Text)input.placeholder).text = "Enter a name";
         selectionUI.SetActive(true);
 
-        // make sure selection starts at 0
-        sizeM = 0;
-
-        pickingSetup = true;
         while (pickingSetup)
-        {
-
             yield return null;
-        }
 
         selectionUI.SetActive(false);
 
@@ -108,12 +115,32 @@ public partial class LevelC : MonoBehaviour
 
 
 
-    // Extras
     public void CompleteSelection()
     {
-        sizeM = GetInput(sizeInput);
-        Debug.Log($"size: {sizeM}");
+        if (!pickingSetup)
+            return;
 
+        TMP_InputField input = sizeInput.GetComponent<TMP_InputField>();
+        if (levelName == null)
+        {
+            string name = input.text.Trim();
+            if (string.IsNullOrEmpty(CleanFileName(name)))
+            {
+                selectionPrompt.text = "Enter a level name";
+                return;
+            }
+
+            levelName = name;
+            input.SetTextWithoutNotify("");
+            input.contentType = TMP_InputField.ContentType.IntegerNumber;
+            input.characterLimit = 2;
+            selectionPrompt.text = "Map Size";
+            ((TMP_Text)input.placeholder).text = "6–32";
+            input.ActivateInputField();
+            return;
+        }
+
+        sizeM = GetInput(sizeInput);
         if (sizeM > 5 && sizeM < 33)
             pickingSetup = false;
     }

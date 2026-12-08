@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -28,15 +27,23 @@ public partial class LevelPlay : MonoBehaviour
         if (Time.timeScale == 0f)
             Time.timeScale = 1f;
 
-        InitializeLevelResources();
-        // load the save data first
-        LevelData save = Load(LevelDirectory.fileName);
+        LevelData save = LevelDirectory.Load();
 
         if (save == null)
         {
-            Debug.Log($"[!!!] Load Failure!");
+            Debug.LogError("Could not load the selected level.");
             return;
         }
+
+        if (save.startingMaterials != null)
+        {
+            wood = save.startingMaterials.wood;
+            brick = save.startingMaterials.brick;
+            steel = save.startingMaterials.steel;
+        }
+
+        startingLives = save.GetStartingLives(startingLives);
+        InitializeLevelResources();
 
         // unravel the data
         TranslateData(save);
@@ -94,21 +101,5 @@ public partial class LevelPlay : MonoBehaviour
 
 
 
-    }
-
-    private LevelData Load(string fileName)
-    {
-        string filePath = Path.Combine(Application.persistentDataPath, fileName);
-
-        if (!File.Exists(filePath))
-        {
-            Debug.Log($"[!!!] filePath not found: {filePath}");
-            return null;
-        }
-
-        string json = File.ReadAllText(filePath);
-        LevelData levelSave = JsonUtility.FromJson<LevelData>(json);
-
-        return levelSave;
     }
 }

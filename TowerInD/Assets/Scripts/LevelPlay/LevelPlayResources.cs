@@ -10,7 +10,7 @@ using UnityEngine.UI;
 public partial class LevelPlay : MonoBehaviour
 {
     [Header("Lives and Materials")]
-    [Min(0)] public int startingLives = 100;
+    [Min(0)] public int startingLives = LevelData.DefaultStartingLives;
     public float lives { get; private set; }
     public TMP_Text livesText;
     public TMP_Text materialTotalText;
@@ -20,9 +20,9 @@ public partial class LevelPlay : MonoBehaviour
     public float shakeStrength = 8f;
 
     [Header("Level Materials (editable during Play mode)")]
-    [Min(0)] public int wood = (LevelDirectory.startingWood != 0) ? LevelDirectory.startingWood : 5;
-    [Min(0)] public int brick = (LevelDirectory.startingBrick != 0) ? LevelDirectory.startingBrick : 0;
-    [Min(0)] public int steel = (LevelDirectory.startingSteel != 0) ? LevelDirectory.startingSteel : 0;
+    [Min(0)] public int wood = 5;
+    [Min(0)] public int brick = 0;
+    [Min(0)] public int steel = 0;
     private int shownWood = -1, shownBrick = -1, shownSteel = -1;
     private Coroutine shakeRoutine;
     private Vector2 shakeOrigin;

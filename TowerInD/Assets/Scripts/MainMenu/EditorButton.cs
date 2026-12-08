@@ -34,7 +34,7 @@ public class EditorButton : MonoBehaviour
 
                 // setup text
                 TextMeshProUGUI selectionText = selection.transform.GetChild(1).GetComponent<TextMeshProUGUI>();
-                selectionText.text = Path.GetFileName(s);
+                selectionText.text = Path.GetFileNameWithoutExtension(s);
                 // add the play button stuff here...
             }
 
@@ -45,8 +45,7 @@ public class EditorButton : MonoBehaviour
 
     private void PlayLevel(string fileName)
     {
-        LevelDirectory.fileName = fileName;
-        LevelDirectory.selected = null; // reset selected units for the level
+        LevelDirectory.SetCustomLevel(fileName);
 
         SceneManager.LoadScene("PlayGame");
     }

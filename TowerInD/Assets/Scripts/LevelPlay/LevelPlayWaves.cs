@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -9,6 +10,7 @@ public partial class LevelPlay : MonoBehaviour
 
     [Header("WaveCreationScript")]
     public WaveCreation wc;
+    [SerializeField] private TMP_Text waveCounter;
 
     [Header("Level Completion")]
     [SerializeField] private UnityEvent onLevelCompleted = new UnityEvent();
@@ -21,6 +23,8 @@ public partial class LevelPlay : MonoBehaviour
 
     private IEnumerator StartWaves()
     {
+        int shownWave = 0;
+        UpdateWaveCounter(shownWave);
         while (!startedPlacement && !gameOver)
             yield return null;
 
@@ -29,15 +33,32 @@ public partial class LevelPlay : MonoBehaviour
 
         wc.EnemySpawn(waveSave, spawnTime, tracksSave, breakTime);
 
-        // All enemies use Pathing, including swarmers summoned by Barracks.
-        while (!gameOver && (!wc.FinishedSpawning || FindAnyObjectByType<Pathing>() != null))
+        while (!gameOver)
+        {
+            if (shownWave != wc.CurrentWaveNumber)
+            {
+                shownWave = wc.CurrentWaveNumber;
+                UpdateWaveCounter(shownWave);
+            }
+
+            // All enemies use Pathing, including swarmers summoned by Barracks.
+            if (wc.FinishedSpawning && FindAnyObjectByType<Pathing>() == null)
+                break;
+
             yield return null;
+        }
 
         if (gameOver || IsLevelComplete)
             yield break;
 
         IsLevelComplete = true;
         onLevelCompleted.Invoke();
+    }
+
+    private void UpdateWaveCounter(int currentWave)
+    {
+        if (waveCounter != null)
+            waveCounter.text = $"Wave {currentWave} / {waveSave.Count}";
     }
 
     public void LevelVictory()

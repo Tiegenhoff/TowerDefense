@@ -1,19 +1,53 @@
-using NUnit.Framework;
+using System;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 
 public static class LevelDirectory
 {
-    public static string fileName;
+    private static string customFileName;
+    private static TextAsset storyMap;
 
-    public static List<int> selected;
+    public static List<GameObject> ExcludedUnits { get; private set; }
 
-    public static int startingWood;
-    public static int startingBrick;
-    public static int startingSteel;
+    public static void SetCustomLevel(string fileName)
+    {
+        customFileName = fileName;
+        storyMap = null;
+        ExcludedUnits = null;
+    }
+
+    public static void SetStoryLevel(TextAsset map, List<GameObject> excludedUnits)
+    {
+        customFileName = null;
+        storyMap = map;
+        ExcludedUnits = excludedUnits;
+    }
+
+    public static LevelData Load()
+    {
+        if (storyMap != null)
+            return LevelData.Read(storyMap.text);
+
+        if (string.IsNullOrEmpty(customFileName))
+            return null;
+
+        string path = Path.Combine(Application.persistentDataPath, customFileName);
+        try
+        {
+            return LevelData.Read(File.ReadAllText(path));
+        }
+        catch (IOException exception)
+        {
+            Debug.LogWarning($"Could not read level '{customFileName}': {exception.Message}");
+        }
+        catch (UnauthorizedAccessException exception)
+        {
+            Debug.LogWarning($"Could not read level '{customFileName}': {exception.Message}");
+        }
+        return null;
+    }
 }
-
-
 
 public enum TurretType
 {
