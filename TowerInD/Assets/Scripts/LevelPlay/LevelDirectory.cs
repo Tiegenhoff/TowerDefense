@@ -11,6 +11,7 @@ public static class LevelDirectory
     private static int storyStage;
     private static bool finalStoryStage;
 
+    public static bool IsStoryLevel => storyMap != null;
     public static List<GameObject> ExcludedUnits { get; private set; }
 
     public static void SetCustomLevel(string fileName)

@@ -110,15 +110,26 @@ public partial class LevelPlay : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
+    public void ContinueAfterVictory()
+    {
+        LoadMenuScene(LevelDirectory.IsStoryLevel ? "LevelSelect" : mainHubScene);
+    }
+
     public void LeaveLevel()
     {
-        if (!Application.CanStreamedLevelBeLoaded(mainHubScene))
+        LoadMenuScene(mainHubScene);
+    }
+
+    private void LoadMenuScene(string sceneName)
+    {
+        if (!Application.CanStreamedLevelBeLoaded(sceneName))
         {
-            Debug.LogError("Cannot load '" + mainHubScene + "'. Add the scene to Build Settings / Build Profiles.", this);
+            Debug.LogError($"Cannot load '{sceneName}'. Add the scene to Build Settings / Build Profiles.", this);
             return;
         }
+
         ResumeLevel();
-        SceneManager.LoadScene(mainHubScene);
+        SceneManager.LoadScene(sceneName);
     }
 
     private void OnDestroy() { ResumeLevel(); }
