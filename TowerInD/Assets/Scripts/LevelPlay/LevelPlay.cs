@@ -49,6 +49,7 @@ public partial class LevelPlay : MonoBehaviour
         TranslateData(save);
 
         PlaceTiles();
+        BoardTouchCamera.Attach(mainCamera, groundTilemap, save.size, () => CanUseBoard);
         StartCoroutine(StartWaves());
 
         //select proper units

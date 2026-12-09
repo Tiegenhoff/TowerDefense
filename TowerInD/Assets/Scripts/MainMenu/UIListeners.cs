@@ -19,9 +19,13 @@ public class UIListeners : MonoBehaviour
     {
         mainButtons.interactable = false;
         mainButtons.blocksRaycasts = false;
-        RefreshDisplayControls();
-        SetFullscreen.onValueChanged.AddListener(FullScreenChanged);
-        SetResolution.onValueChanged.AddListener(ResolutionChanged);
+        SetResolution.transform.parent.gameObject.SetActive(!Application.isMobilePlatform);
+        if (!Application.isMobilePlatform)
+        {
+            RefreshDisplayControls();
+            SetFullscreen.onValueChanged.AddListener(FullScreenChanged);
+            SetResolution.onValueChanged.AddListener(ResolutionChanged);
+        }
 
         soundEffectsVolume.SetValueWithoutNotify(SoundManager.Volume);
         musicVolume.SetValueWithoutNotify(MusicManager.Volume);
@@ -40,6 +44,12 @@ public class UIListeners : MonoBehaviour
         mainButtons.interactable = true;
         mainButtons.blocksRaycasts = true;
         PlayerPrefs.Save();
+    }
+
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused)
+            PlayerPrefs.Save();
     }
 
     private void RefreshDisplayControls()

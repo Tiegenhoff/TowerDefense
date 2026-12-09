@@ -93,24 +93,23 @@ public partial class LevelC : MonoBehaviour
         //setup array
         groundMap = new TileC[sizeM, heightSize];
 
-        int h = 0;
-        int v = 0;
         for (int x = 0; x < sizeM; x++)
         {
-            v = 0;
             for (int y = 0; y < heightSize; y++)
             {
-                Debug.Log($"{h}, {v}");
                 Vector3Int cell = new Vector3Int(x, y, 0);
-                groundMap[h, v] = NewGroundTile(cell, (int)TileType.GRASS, true);
-                groundTilemap.SetTile(new Vector3Int(x, y, 0), tiles[(int)TileType.GRASS]);
-
-                v++;
-                yield return new WaitForSeconds(0.002f);
+                groundMap[x, y] = NewGroundTile(cell, (int)TileType.GRASS, true);
+                groundTilemap.SetTile(cell, tiles[(int)TileType.GRASS]);
             }
-            h++;
+
+            if ((x + 1) % 4 == 0)
+                yield return null;
         }
+
         mapReady = true;
+        Camera boardCamera = mainCamera != null ? mainCamera : Camera.main;
+        BoardTouchCamera.Attach(boardCamera, groundTilemap, new Vector2Int(sizeM, heightSize),
+            () => mapReady && !pickingSetup && !waveUI.activeSelf);
     }
 
 

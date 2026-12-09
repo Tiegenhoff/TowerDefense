@@ -1,8 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public partial class LevelC : MonoBehaviour
@@ -24,6 +22,7 @@ public partial class LevelC : MonoBehaviour
     private Outline pathToolOutline;
     private Outline deleteToolOutline;
     private Coroutine runningClick;
+    private readonly BoardPointer boardPointer = new BoardPointer();
 
     private void RefreshToolHighlights()
     {
@@ -50,10 +49,8 @@ public partial class LevelC : MonoBehaviour
         yield return null;
         while (selection)
         {
-            Vector3Int gridPosition;
-            Vector2 position;
-            if (mapReady && PointerPressed(out position) &&
-                !PointerOverUI(position) && TryGetCell(position, out gridPosition))
+            if (mapReady && boardPointer.TryTap(out Vector2 position) &&
+                TryGetCell(position, out Vector3Int gridPosition))
             {
                 if (groundMap[gridPosition.x, gridPosition.y].type != (int)TileType.PATH)
                 {
@@ -99,46 +96,13 @@ public partial class LevelC : MonoBehaviour
         if (runningClick != null)
             StopCoroutine(runningClick);
         runningClick = null;
+        if (defensePlacement != null)
+            StopCoroutine(defensePlacement);
+        defensePlacement = null;
+        boardPointer.Reset();
         CancelNodeDrag();
         HideNodePaths();
         RefreshToolHighlights();
-    }
-
-    // Read a real touch on a phone and a mouse click in the editor.
-    private bool PointerPressed(out Vector2 position)
-    {
-        position = Vector2.zero;
-        if (Touchscreen.current != null)
-        {
-            foreach (var touch in Touchscreen.current.touches)
-            {
-                if (touch.press.wasPressedThisFrame)
-                {
-                    position = touch.position.ReadValue();
-                    return true;
-                }
-            }
-        }
-        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
-        {
-            position = Mouse.current.position.ReadValue();
-            return true;
-        }
-        return false;
-    }
-
-    private bool PointerOverUI(Vector2 position)
-    {
-        if (EventSystem.current == null)
-            return false;
-        PointerEventData pointer = new PointerEventData(EventSystem.current);
-        pointer.position = position;
-        List<RaycastResult> hits = new List<RaycastResult>();
-        EventSystem.current.RaycastAll(pointer, hits);
-        foreach (RaycastResult hit in hits)
-            if (hit.module is UnityEngine.UI.GraphicRaycaster)
-                return true;
-        return false;
     }
 
     private bool TryGetCell(Vector2 screenPosition, out Vector3Int cell)

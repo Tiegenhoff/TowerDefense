@@ -3,8 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public partial class LevelPlay : MonoBehaviour
@@ -174,18 +172,15 @@ public partial class LevelPlay : MonoBehaviour
         }
         UpdateSelectedRadius();
         TickUnitStats();
-        if (placingTurrets || mainCamera == null || groundTilemap == null) return;
-        Vector2 position;
-        int pointerId = -1;
-        if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+        if (placingTurrets)
+            return;
+        if (!CanUseBoard || groundTilemap == null)
         {
-            position = Touchscreen.current.primaryTouch.position.ReadValue();
-            pointerId = Touchscreen.current.primaryTouch.touchId.ReadValue();
+            boardPointer.Reset();
+            return;
         }
-        else if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
-            position = Mouse.current.position.ReadValue();
-        else return;
-        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(pointerId)) return;
+        if (!boardPointer.TryTap(out Vector2 position))
+            return;
 
         Vector3 world = mainCamera.ScreenToWorldPoint(new Vector3(position.x, position.y, -mainCamera.transform.position.z));
         Vector3Int cell = groundTilemap.WorldToCell(world);

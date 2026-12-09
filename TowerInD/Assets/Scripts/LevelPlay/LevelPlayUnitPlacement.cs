@@ -1,7 +1,5 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
@@ -18,6 +16,10 @@ public partial class LevelPlay : MonoBehaviour
     private Outline placementOutline;
     private GameObject placementIndicator;
     private Coroutine placementRoutine;
+    private readonly BoardPointer boardPointer = new BoardPointer();
+
+    private bool CanUseBoard => groundMap != null && mainCamera != null && !gameOver
+        && !IsLevelComplete && !settingsPause;
 
     private void SetPlacementHighlight(Button button, GameObject indicator = null)
     {
@@ -41,6 +43,7 @@ public partial class LevelPlay : MonoBehaviour
     private void StopUnitPlacement()
     {
         placingTurrets = false;
+        boardPointer.Reset();
         activeTurretPrefab = null;
         if (placementRoutine != null) StopCoroutine(placementRoutine);
         placementRoutine = null;
@@ -57,7 +60,7 @@ public partial class LevelPlay : MonoBehaviour
 
     public void StartPlaceTurrets(GameObject turretPrefab, GameObject indicator)
     {
-        if (gameOver || groundMap == null || turretPrefab == null) return;
+        if (!CanUseBoard || turretPrefab == null) return;
         Button clicked = EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null
             ? EventSystem.current.currentSelectedGameObject.GetComponentInParent<Button>() : null;
         bool sameCard = indicator != null ? indicator == placementIndicator : clicked == null || clicked == placementButton;
@@ -82,17 +85,20 @@ public partial class LevelPlay : MonoBehaviour
         yield return null; // Ignore the click that chose the button.
         while (placingTurrets)
         {
-            Vector2 mousePos;
-            if (TryPlacementPress(out mousePos))
+            if (!CanUseBoard)
             {
-                Debug.Log($"Click");
-                Vector3 mousePosWorld = mainCamera.ScreenToWorldPoint(new Vector3(mousePos.x, mousePos.y, 0));
+                boardPointer.Reset();
+                yield return null;
+                continue;
+            }
+
+            if (boardPointer.TryTap(out Vector2 position))
+            {
+                Vector3 mousePosWorld = mainCamera.ScreenToWorldPoint(new Vector3(position.x, position.y, 0));
 
                 mousePosWorld.z = -1;
 
                 Vector3Int gridPosition = groundTilemap.WorldToCell(mousePosWorld);
-
-                Debug.Log($"Grid position: {gridPosition}");
 
                 // position checking
                 if (gridPosition.x >= groundMap.GetLength(0) || gridPosition.y >= groundMap.GetLength(1) || gridPosition.x < 0 || gridPosition.y < 0)
@@ -121,9 +127,7 @@ public partial class LevelPlay : MonoBehaviour
                 unitPlacement[gridPosition.x, gridPosition.y] = true;
 
                 // convert gridPosition backt to work for precise middle tile placement
-                Vector3 worldPos = groundTilemap.CellToWorld(gridPosition);
-                worldPos.x += .5f;
-                worldPos.y += .5f;
+                Vector3 worldPos = groundTilemap.GetCellCenterWorld(gridPosition);
                 worldPos.z = -1; // so it appears above
 
                 // If mouse position is legal, place turret on mouse pos
@@ -144,31 +148,4 @@ public partial class LevelPlay : MonoBehaviour
             yield return null;
         }
     }
-
-    private bool TryPlacementPress(out Vector2 position)
-    {
-        position = Vector2.zero;
-        bool pressed = false;
-        if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
-        {
-            position = Touchscreen.current.primaryTouch.position.ReadValue();
-            pressed = true;
-        }
-        else if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
-        {
-            position = Mouse.current.position.ReadValue();
-            pressed = true;
-        }
-        if (!pressed) return false;
-        if (EventSystem.current == null) return true;
-        PointerEventData data = new PointerEventData(EventSystem.current) { position = position };
-        List<RaycastResult> hits = new List<RaycastResult>();
-        EventSystem.current.RaycastAll(data, hits);
-        foreach (RaycastResult hit in hits)
-            if (hit.module is GraphicRaycaster) return false;
-        return true;
-    }
-
-
-
 }

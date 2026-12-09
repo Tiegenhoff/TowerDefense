@@ -89,6 +89,15 @@ public partial class LevelC : MonoBehaviour
 
         while (nodeSelection)
         {
+            if (BoardPointer.ReadTouches(out _, out _) > 1)
+            {
+                if (tracking)
+                    CancelNodeDrag();
+                tracking = false;
+                yield return null;
+                continue;
+            }
+
             Vector2 position = Vector2.zero;
             bool pressed = false, held = false, released = false, cancelled = false;
             if (!tracking)
@@ -141,7 +150,7 @@ public partial class LevelC : MonoBehaviour
             else cancelled = true;
 
             Vector3Int cell = Vector3Int.zero;
-            bool valid = !PointerOverUI(position) && TryGetCell(position, out cell);
+            bool valid = (tracking || pressed) && !BoardPointer.IsOverUI(position) && TryGetCell(position, out cell);
             if (!valid) cell = Vector3Int.zero;
             if (pressed && valid)
             {
@@ -151,17 +160,18 @@ public partial class LevelC : MonoBehaviour
                 startTime = Time.unscaledTime;
                 gestureStarted = false;
             }
+            float dragThreshold = touchInput ? Mathf.Max(nodeDragThreshold, BoardPointer.TouchSlop) : nodeDragThreshold;
             if (tracking && !deleteNodeMode && !gestureStarted && held)
             {
                 bool existing = nodePaths.NodeAt(startCell) != null || ConnectionAt(nodePaths, startCell) != null;
-                if (existing && Vector2.Distance(position, startPosition) < nodeDragThreshold &&
+                if (existing && Vector2.Distance(position, startPosition) < dragThreshold &&
                     Time.unscaledTime - startTime >= nodeMoveHoldSeconds)
                 {
                     gestureStarted = true;
                     BeginNodeDrag(startCell, false);
                     SetPathMessage("Drag to move this node, then release.");
                 }
-                else if (Vector2.Distance(position, startPosition) >= nodeDragThreshold)
+                else if (Vector2.Distance(position, startPosition) >= dragThreshold)
                 {
                     gestureStarted = true;
                     BeginNodeDrag(startCell, true);
@@ -182,11 +192,11 @@ public partial class LevelC : MonoBehaviour
             {
                 if (!cancelled && valid)
                 {
-                    if (deleteNodeMode && Vector2.Distance(position, startPosition) < nodeDragThreshold)
+                    if (deleteNodeMode && Vector2.Distance(position, startPosition) < dragThreshold)
                         DeleteNodePathAt(cell);
                     else if (gestureStarted && previewValid && previewChanged)
                         CommitNodeGraph(dragPreview);
-                    else if (!gestureStarted && cell == startCell && nodePaths.NodeAt(cell) == null && Vector2.Distance(position, startPosition) < nodeDragThreshold)
+                    else if (!gestureStarted && cell == startCell && nodePaths.NodeAt(cell) == null && Vector2.Distance(position, startPosition) < dragThreshold)
                         FlipNodePathAt(cell);
                 }
                 if (gestureStarted && !previewValid && !cancelled)

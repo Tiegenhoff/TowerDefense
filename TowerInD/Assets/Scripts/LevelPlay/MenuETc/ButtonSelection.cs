@@ -28,7 +28,7 @@ public class ButtonSelection : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (handlePointerHover) Entering();
+        if (handlePointerHover && !BoardPointer.IsTouch(eventData)) Entering();
     }
 
     public void OnPointerExit(PointerEventData eventData)

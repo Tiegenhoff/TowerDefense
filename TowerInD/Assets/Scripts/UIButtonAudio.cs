@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
@@ -31,14 +29,14 @@ public class UIButtonAudio : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (!IsTouch(eventData) && HoverTarget(eventData) == this)
+        if (!BoardPointer.IsTouch(eventData) && HoverTarget(eventData) == this)
             BeginHover(eventData.pointerId);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
         hoveringPointers.Remove(eventData.pointerId);
-        if (IsTouch(eventData))
+        if (BoardPointer.IsTouch(eventData))
             return;
 
         // Moving off a nested button can expose a parent without a new enter event.
@@ -65,11 +63,6 @@ public class UIButtonAudio : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     {
         if (SoundManager.Instance != null)
             SoundManager.Instance.PlayButtonClick();
-    }
-
-    private static bool IsTouch(PointerEventData eventData)
-    {
-        return eventData is ExtendedPointerEventData data && data.device is Touchscreen;
     }
 
     private static UIButtonAudio HoverTarget(PointerEventData eventData)

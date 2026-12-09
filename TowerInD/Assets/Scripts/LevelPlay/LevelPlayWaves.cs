@@ -64,6 +64,7 @@ public partial class LevelPlay : MonoBehaviour
 
     public void LevelVictory()
     {
+        winGUI.transform.SetAsLastSibling();
         winGUI.SetActive(true);
     }
 }

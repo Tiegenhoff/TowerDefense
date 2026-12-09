@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 
 public class UnitPreviewTrigger : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler
 {
@@ -10,8 +9,7 @@ public class UnitPreviewTrigger : MonoBehaviour, IPointerEnterHandler, IPointerC
     public void OnPointerEnter(PointerEventData data)
     {
         // Touch events also generate pointer-enter; only actual mouse hover is a preview.
-        if (!imageClick && level != null && Mouse.current != null &&
-            (Touchscreen.current == null || !Touchscreen.current.primaryTouch.press.isPressed))
+        if (!imageClick && level != null && !BoardPointer.IsTouch(data))
             level.ShowUnitPreview(unitPrefab, false);
     }
     public void OnPointerClick(PointerEventData data)
