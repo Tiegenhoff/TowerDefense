@@ -18,8 +18,12 @@ Austin Huitron:
 - Integrated the art from Alex.
 - Integrated code from Brandon.
 
+Alexander John Tompkins:
+
 Brandon Birman
 - Implemented the attacking logic for defenses, created prefabs for basic enemy and defense units, and the prototype code for enemy / defense unit attributes.
 - Built the code for enemy detection and projectile tracking / interaction with enemy units based on prototype from Austin.
 - Built the settings menu UI and code
 - Helped test overall UI features and gameplay.
+
+Isaac Figueroa:
