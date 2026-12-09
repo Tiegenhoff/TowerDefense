@@ -1,13 +1,13 @@
-##Game Name
+## Game Name
 Tower Defense
 
-##Description
+## Description
 "Tower Defense" is a literal 'tower' defense game. Buildings are coming to life across the Sword Isles and attacking the local inhabitants, who look like.. shields? With your team of shield people, defend your home from the buildings' onslaught using a variety of upgradeable defenses, and bash those buildings!
 
-##Game Engine
+## Game Engine
 Unity 6.6, Build 6000.6.7f1
 
-##Group Members' Contributions
+## Group Members' Contributions
 Austin Huitron:
 - Set up the Unity project, merged team updates, and prepared the PC and Android prototypes.
 - Built the level creator, added branching paths, and various wave settings.
