@@ -52,6 +52,7 @@ public partial class LevelPlay : MonoBehaviour
             yield break;
 
         IsLevelComplete = true;
+        LevelDirectory.RecordStoryVictory();
         onLevelCompleted.Invoke();
     }
 

@@ -7,6 +7,7 @@ using UnityEngine.UI;
 public class StoryLevelSelect : MonoBehaviour
 {
     [SerializeField] private GameObject missionSelect;
+    [SerializeField] private ScrollRect mapScroll;
     [SerializeField] private GameObject stageDetails;
     [SerializeField] private Button[] stageButtons;
     [SerializeField] private TMP_Text[] stageLabels;
@@ -28,24 +29,33 @@ public class StoryLevelSelect : MonoBehaviour
     private StoryUnitButton hoveredUnit;
     private StoryUnitButton clickedUnit;
     private string[] defaultLabels;
-    private string defaultTitle;
+    private CanvasGroup[] stageVisuals;
+    private int currentIsland;
+    private int currentStage;
 
     private void Awake()
     {
-        defaultTitle = missionTitle.text;
+        stageVisuals = new CanvasGroup[stageButtons.Length];
         defaultLabels = new string[stageLabels.Length];
         for (int i = 0; i < stageButtons.Length; i++)
         {
             int stageIndex = i;
+            stageVisuals[i] = stageButtons[i].gameObject.AddComponent<CanvasGroup>();
             defaultLabels[i] = stageLabels[i].text.Trim();
             stageButtons[i].onClick.AddListener(() => ChooseStage(stageIndex));
         }
         CloseMission();
     }
 
-    public void OpenMission(TextAsset[] stageMaps)
+    public void OpenMission(int island, TextAsset[] stageMaps)
     {
+        if (missionSelect.activeSelf || !StoryProgress.IsIslandUnlocked(island))
+            return;
+
+        currentIsland = island;
         maps = stageMaps;
+        mapScroll.StopMovement();
+        mapScroll.enabled = false;
         ResetStage();
         missionSelect.SetActive(true);
     }
@@ -55,6 +65,7 @@ public class StoryLevelSelect : MonoBehaviour
         maps = null;
         ResetStage();
         missionSelect.SetActive(false);
+        mapScroll.enabled = true;
     }
 
     private void ChooseStage(int index)
@@ -68,20 +79,22 @@ public class StoryLevelSelect : MonoBehaviour
             return;
         }
 
-        if (index >= maps.Length || maps[index] == null)
+        if (!CanSelectStage(index))
             return;
 
         TextAsset map = maps[index];
         LevelData level = LevelData.Read(map.text);
         if (level == null)
         {
-            missionTitle.text = "Map unavailable";
+            Debug.LogWarning($"Could not open Island {currentIsland}, Stage {index + 1}.", this);
             return;
         }
 
         activeMap = map;
+        currentStage = index + 1;
+        stageButtons[0].interactable = true;
+        stageVisuals[0].alpha = 1f;
         stageLabels[0].text = defaultLabels[index];
-        missionTitle.text = defaultTitle;
         for (int i = 1; i < stageButtons.Length; i++)
             stageButtons[i].gameObject.SetActive(false);
 
@@ -100,7 +113,8 @@ public class StoryLevelSelect : MonoBehaviour
     {
         stageDetails.SetActive(false);
         activeMap = null;
-        missionTitle.text = defaultTitle;
+        currentStage = 0;
+        missionTitle.text = $"Mission: {currentIsland}";
         hoveredUnit = null;
         clickedUnit = null;
         unitDescription.transform.parent.gameObject.SetActive(false);
@@ -108,7 +122,10 @@ public class StoryLevelSelect : MonoBehaviour
         for (int i = 0; i < stageButtons.Length; i++)
         {
             stageButtons[i].gameObject.SetActive(true);
-            stageButtons[i].interactable = maps != null && i < maps.Length && maps[i] != null;
+            bool unlocked = CanSelectStage(i);
+            stageButtons[i].interactable = unlocked;
+            stageVisuals[i].alpha = unlocked ? 1f : 0.45f;
+            stageButtons[i].GetComponent<ButtonSelection>().buttonIndicatorText.text = unlocked ? "?" : "×";
             stageLabels[i].text = defaultLabels[i];
         }
 
@@ -116,6 +133,12 @@ public class StoryLevelSelect : MonoBehaviour
         foreach (StoryUnitButton unit in units)
             unit.SetSelected(false);
         RefreshSelection();
+    }
+
+    private bool CanSelectStage(int index)
+    {
+        return maps != null && index < maps.Length && maps[index] != null
+            && StoryProgress.IsStageUnlocked(currentIsland, index + 1);
     }
 
     public void ToggleUnit(StoryUnitButton unit)
@@ -176,7 +199,7 @@ public class StoryLevelSelect : MonoBehaviour
                 excludedUnits.Add(unit.UnitPrefab);
         }
 
-        LevelDirectory.SetStoryLevel(activeMap, excludedUnits);
+        LevelDirectory.SetStoryLevel(activeMap, excludedUnits, currentIsland, currentStage, currentStage == maps.Length);
         SceneManager.LoadScene("PlayGame");
     }
 }

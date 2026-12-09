@@ -2,6 +2,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class ButtonSelection : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
@@ -12,6 +13,7 @@ public class ButtonSelection : MonoBehaviour, IPointerEnterHandler, IPointerExit
     
     private Vector2 defPos;
     private RectTransform rect;
+    private Button button;
 
     [Header("Button Scaling")]
     public Vector3 incScale = new Vector3(1.1f, 1.1f, 1f);
@@ -20,6 +22,7 @@ public class ButtonSelection : MonoBehaviour, IPointerEnterHandler, IPointerExit
     private void Awake()
     {
         rect = (RectTransform)transform;
+        button = GetComponent<Button>();
     }
 
 
@@ -35,7 +38,7 @@ public class ButtonSelection : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     public void Entering()
     {
-        if (hcor != null) return;
+        if (hcor != null || (button != null && !button.IsInteractable())) return;
         defPos = rect.anchoredPosition;
         buttonIndicatorText.text = "!";
         buttonIndicatorText.color = Color.yellow;

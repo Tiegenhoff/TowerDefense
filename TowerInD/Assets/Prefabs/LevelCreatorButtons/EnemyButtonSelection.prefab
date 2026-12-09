@@ -88,6 +88,7 @@ GameObject:
   - component: {fileID: 4004369334422881342}
   - component: {fileID: 4312101822707394840}
   - component: {fileID: 1175010399570562836}
+  - component: {fileID: 7930000000000000000}
   m_Layer: 5
   m_Name: EnemyButtonSelection
   m_TagString: Untagged
@@ -361,3 +362,15 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &7930000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7192086605147641955}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52c39125acb645f1bda28f702328b22d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonAudio

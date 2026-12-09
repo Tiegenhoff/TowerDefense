@@ -7,6 +7,9 @@ public static class LevelDirectory
 {
     private static string customFileName;
     private static TextAsset storyMap;
+    private static int storyIsland;
+    private static int storyStage;
+    private static bool finalStoryStage;
 
     public static List<GameObject> ExcludedUnits { get; private set; }
 
@@ -17,11 +20,20 @@ public static class LevelDirectory
         ExcludedUnits = null;
     }
 
-    public static void SetStoryLevel(TextAsset map, List<GameObject> excludedUnits)
+    public static void SetStoryLevel(TextAsset map, List<GameObject> excludedUnits, int island, int stage, bool finalStage)
     {
         customFileName = null;
         storyMap = map;
+        storyIsland = island;
+        storyStage = stage;
+        finalStoryStage = finalStage;
         ExcludedUnits = excludedUnits;
+    }
+
+    public static void RecordStoryVictory()
+    {
+        if (storyMap != null)
+            StoryProgress.CompleteStage(storyIsland, storyStage, finalStoryStage);
     }
 
     public static LevelData Load()

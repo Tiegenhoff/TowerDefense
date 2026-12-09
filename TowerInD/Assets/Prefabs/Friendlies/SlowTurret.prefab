@@ -83,7 +83,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -6699925997334006345, guid: bb079a9b41757664bad77dc4f9908780, type: 3}
+  m_Sprite: {fileID: 21300000, guid: ecb845161fa8d0b44b1b7313ee51df4a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -106,14 +106,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b692ca875b2fda14ba1f3b79dbdbede5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SlowTurret
-  towerRadiusPrefab: {fileID: 3056846481584931741, guid: e8bc933d1b63ab048b044e4a480e5421, type: 3}
   turretRadius: 1.5
-  resinSprite: {fileID: 4118002117299471190, guid: 3846da12339fc904fa4a39412b92d82f, type: 3}
   speedMultiplier: 0.8
   scanInterval: 0.1
   enemyLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  towerRadiusPrefab: {fileID: 3056846481584931741, guid: e8bc933d1b63ab048b044e4a480e5421, type: 3}
+  resinSprite: {fileID: 4118002117299471190, guid: 3846da12339fc904fa4a39412b92d82f, type: 3}
 --- !u!114 &898000001
 MonoBehaviour:
   m_ObjectHideFlags: 0

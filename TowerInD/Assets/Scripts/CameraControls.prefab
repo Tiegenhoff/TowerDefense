@@ -151,6 +151,7 @@ GameObject:
   - component: {fileID: 470824991864769498}
   - component: {fileID: 6177212307542668406}
   - component: {fileID: 5669283263963947523}
+  - component: {fileID: 7930000000000000000}
   m_Layer: 5
   m_Name: DOWN
   m_TagString: Untagged
@@ -359,6 +360,7 @@ GameObject:
   - component: {fileID: 7789043515073776539}
   - component: {fileID: 4517550149685664775}
   - component: {fileID: 4241666740730965310}
+  - component: {fileID: 7930000000000000001}
   m_Layer: 5
   m_Name: UP
   m_TagString: Untagged
@@ -494,6 +496,7 @@ GameObject:
   - component: {fileID: 5931897451070984849}
   - component: {fileID: 6784168671728179076}
   - component: {fileID: 4470347246146123112}
+  - component: {fileID: 7930000000000000002}
   m_Layer: 5
   m_Name: CameraControls
   m_TagString: Untagged
@@ -890,6 +893,7 @@ GameObject:
   - component: {fileID: 973530889275528353}
   - component: {fileID: 7762069564169641958}
   - component: {fileID: 3332936242702395631}
+  - component: {fileID: 7930000000000000003}
   m_Layer: 5
   m_Name: Center
   m_TagString: Untagged
@@ -1300,3 +1304,51 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &7930000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3687542153844225825}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52c39125acb645f1bda28f702328b22d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonAudio
+--- !u!114 &7930000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5438295442684512080}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52c39125acb645f1bda28f702328b22d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonAudio
+--- !u!114 &7930000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5552443941340085976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52c39125acb645f1bda28f702328b22d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonAudio
+--- !u!114 &7930000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6550881794333740395}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52c39125acb645f1bda28f702328b22d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonAudio
