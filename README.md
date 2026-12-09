@@ -20,7 +20,7 @@ Austin Huitron:
 
 Alexander John Tompkins:
 
-Brandon Birman
+Brandon Birman:
 - Implemented the attacking logic for defenses, created prefabs for basic enemy and defense units, and the prototype code for enemy / defense unit attributes.
 - Built the code for enemy detection and projectile tracking / interaction with enemy units based on prototype from Austin.
 - Built the settings menu UI and code
