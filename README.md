@@ -19,6 +19,9 @@ Austin Huitron:
 - Integrated code from Brandon.
 
 Alexander John Tompkins:
+- Came up with the idea of the game and the different unit and enemy types.
+- Designed all the art for the game.
+- Helped test overall UI features and gameplay.
 
 Brandon Birman:
 - Implemented the attacking logic for defenses, created prefabs for basic enemy and defense units, and the prototype code for enemy / defense unit attributes.
